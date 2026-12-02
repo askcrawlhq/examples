@@ -17,13 +17,13 @@ curl https://api.askcrawl.com/v1/answers/quote \
 
 ## 2. Submit (charged)
 
-`Idempotency-Key` is an ID you choose: retry with the same value and no second job is created. `X-Max-Price` is your ceiling: if the job could cost more, nothing is submitted or charged. A submitted job cannot be cancelled.
+`Idempotency-Key` is an ID you choose: generate a new one for each submission (here with `uuidgen`) and reuse a value only to retry that same request, so no second job is created. `X-Max-Price` is your ceiling: if the job could cost more, nothing is submitted or charged. A submitted job cannot be cancelled.
 
 ```bash
 curl https://api.askcrawl.com/v1/answers \
   -H "Authorization: Bearer $API_KEY" \
   -H "Content-Type: application/json" \
-  -H "Idempotency-Key: my-first-job" \
+  -H "Idempotency-Key: $(uuidgen)" \
   -H "X-Max-Price: 0.02" \
   -d '{"prompts": ["best crm for small business"], "engines": ["chatgpt.web", "perplexity.web"], "samples": 3}'
 
