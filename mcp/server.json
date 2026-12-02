@@ -1,0 +1,14 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "com.askcrawl/mcp",
+  "title": "AskCrawl",
+  "description": "Collect real answers and sources from AI platforms, with repeated samples and saved evidence.",
+  "version": "1.0.0",
+  "websiteUrl": "https://www.askcrawl.com/docs/mcp/",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://api.askcrawl.com/mcp"
+    }
+  ]
+}
