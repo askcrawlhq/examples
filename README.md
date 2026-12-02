@@ -20,6 +20,7 @@ This repository has small, dependency-free examples. The API itself is a hosted 
 | [`node/quickstart.mjs`](node/quickstart.mjs) | The same flow in Node.js 18+, no packages |
 | [`python/visibility.py`](python/visibility.py) | Brand mention and domain citation rates for finished jobs |
 | [`mcp/`](mcp/) | Connecting an AI assistant to the remote MCP server |
+| [`postman/`](postman/) | A Postman collection of the main flow: catalog, free quote, create a job, read it, report, engine success rates. Set the `api_key` variable. For every endpoint, import [`openapi.json`](https://www.askcrawl.com/openapi.json) into Postman |
 
 ## Before you run anything
 

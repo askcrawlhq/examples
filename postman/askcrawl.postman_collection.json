@@ -1,0 +1,239 @@
+{
+ "info": {
+  "name": "AskCrawl API",
+  "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+  "description": "AskCrawl: real answers and cited sources from AI platforms, with repeated samples and saved evidence. Set api_key, run 1-2 for free, then 3-6. Every endpoint: https://www.askcrawl.com/openapi.json (Postman can import it). Docs: https://www.askcrawl.com/docs/"
+ },
+ "auth": {
+  "type": "bearer",
+  "bearer": [
+   {
+    "key": "token",
+    "value": "{{api_key}}",
+    "type": "string"
+   }
+  ]
+ },
+ "variable": [
+  {
+   "key": "baseUrl",
+   "value": "https://api.askcrawl.com"
+  },
+  {
+   "key": "api_key",
+   "value": "",
+   "description": "Your API key, from https://www.askcrawl.com/console/keys/"
+  },
+  {
+   "key": "max_price",
+   "value": "",
+   "description": "max_charge from the quote"
+  },
+  {
+   "key": "job_id",
+   "value": "",
+   "description": "id returned by Create a job"
+  }
+ ],
+ "item": [
+  {
+   "name": "1. Catalog: engines, prices, limits (no key)",
+   "request": {
+    "method": "GET",
+    "header": [],
+    "url": {
+     "raw": "{{baseUrl}}/v1/catalog",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "v1",
+      "catalog"
+     ]
+    },
+    "description": "Everything you can call, with prices and limits. No key needed.",
+    "auth": {
+     "type": "noauth"
+    }
+   },
+   "response": []
+  },
+  {
+   "name": "2. Quote a job (free)",
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/v1/answers/quote",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "v1",
+      "answers",
+      "quote"
+     ]
+    },
+    "description": "Shows the most this job can cost. Creates nothing and charges nothing.",
+    "body": {
+     "mode": "raw",
+     "raw": "{\n  \"prompts\": [\n    \"best crm for small business\"\n  ],\n  \"engines\": [\n    \"chatgpt.web\",\n    \"perplexity.web\"\n  ],\n  \"samples\": 3\n}",
+     "options": {
+      "raw": {
+       "language": "json"
+      }
+     }
+    }
+   },
+   "response": []
+  },
+  {
+   "name": "3. Create a job",
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "Idempotency-Key",
+      "value": "{{$guid}}"
+     },
+     {
+      "key": "X-Max-Price",
+      "value": "{{max_price}}"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/v1/answers",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "v1",
+      "answers"
+     ]
+    },
+    "description": "Charged. The maximum is held at submission and each answer is settled on its own; failed captures are free. Use the max_charge from the quote as X-Max-Price. Idempotency-Key gets a new value per send here; when retrying the same request yourself, reuse the same value. Optional: webhook_url (https) for a signed job.completed event, wait (0-50 s) to get a finished job back directly.",
+    "body": {
+     "mode": "raw",
+     "raw": "{\n  \"prompts\": [\n    \"best crm for small business\"\n  ],\n  \"engines\": [\n    \"chatgpt.web\",\n    \"perplexity.web\"\n  ],\n  \"samples\": 3\n}",
+     "options": {
+      "raw": {
+       "language": "json"
+      }
+     }
+    }
+   },
+   "response": []
+  },
+  {
+   "name": "4. Get a job",
+   "request": {
+    "method": "GET",
+    "header": [],
+    "url": {
+     "raw": "{{baseUrl}}/v1/jobs/{{job_id}}",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "v1",
+      "jobs",
+      "{{job_id}}"
+     ]
+    },
+    "description": "Progress and counts. Set the job_id variable from step 3."
+   },
+   "response": []
+  },
+  {
+   "name": "5. List the job's answers",
+   "request": {
+    "method": "GET",
+    "header": [],
+    "url": {
+     "raw": "{{baseUrl}}/v1/answers?job_id={{job_id}}",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "v1",
+      "answers"
+     ],
+     "query": [
+      {
+       "key": "job_id",
+       "value": "{{job_id}}"
+      }
+     ]
+    },
+    "description": "Finished answers with sources and capture conditions; readable while the job runs."
+   },
+   "response": []
+  },
+  {
+   "name": "6. Visibility report",
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/v1/reports/visibility",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "v1",
+      "reports",
+      "visibility"
+     ]
+    },
+    "description": "Brand mention and domain citation rates with 95% intervals over one or more jobs. Free.",
+    "body": {
+     "mode": "raw",
+     "raw": "{\n  \"job_ids\": [\n    \"{{job_id}}\"\n  ],\n  \"brand\": \"HubSpot\"\n}",
+     "options": {
+      "raw": {
+       "language": "json"
+      }
+     }
+    }
+   },
+   "response": []
+  },
+  {
+   "name": "7. Success rate and time per engine (no key)",
+   "request": {
+    "method": "GET",
+    "header": [],
+    "url": {
+     "raw": "{{baseUrl}}/v1/status/engines",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "v1",
+      "status",
+      "engines"
+     ]
+    },
+    "description": "Last 30 days, per open engine.",
+    "auth": {
+     "type": "noauth"
+    }
+   },
+   "response": []
+  }
+ ]
+}
