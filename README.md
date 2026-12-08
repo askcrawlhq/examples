@@ -1,5 +1,7 @@
 # AskCrawl examples
 
+**AskCrawl is an API and remote MCP server that asks ChatGPT, Perplexity, Gemini, Google AI Overviews, Copilot, DeepSeek, Doubao and other AI platforms your questions, and returns each answer with the sources it cited.**
+
 [AskCrawl](https://www.askcrawl.com) is an API for collecting real answers and sources from AI platforms, with repeated samples and saved evidence. It asks ChatGPT, Perplexity, Gemini, Google AI Overviews and AI Mode, Copilot, DeepSeek, Doubao and other AI platforms the questions you choose, through a specific surface (website, mobile app or official API), and returns the answer text, the sources, and the capture conditions. Reports turn the answers into brand mention and domain citation rates with 95% intervals.
 
 This repository has small, dependency-free examples. The API itself is a hosted service; there is nothing to install.
