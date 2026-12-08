@@ -1,10 +1,12 @@
-# AskCrawl examples
+# AskCrawl examples: get ChatGPT, Perplexity and Google AI Overview answers with sources as JSON
 
-**AskCrawl is an API and remote MCP server that asks ChatGPT, Perplexity, Gemini, Google AI Overviews, Copilot, DeepSeek, Doubao and other AI platforms your questions, and returns each answer with the sources it cited.**
+**Get ChatGPT, Perplexity, Google AI Overview, Doubao (豆包) and DeepSeek answers with their sources and search queries as JSON.** These are small, copy-and-run examples for [AskCrawl](https://www.askcrawl.com), a hosted API: you send a prompt and a platform ID (website, mobile app or official API of an AI platform), and get back the answer text, the sources it cited or found, the search queries the AI ran, and the capture conditions. You can repeat the same prompt to see how often something comes up; reports turn the answers into brand mention and domain citation rates with 95% intervals.
 
-[AskCrawl](https://www.askcrawl.com) is an API for collecting real answers and sources from AI platforms, with repeated samples and saved evidence. It asks ChatGPT, Perplexity, Gemini, Google AI Overviews and AI Mode, Copilot, DeepSeek, Doubao and other AI platforms the questions you choose, through a specific surface (website, mobile app or official API), and returns the answer text, the sources, and the capture conditions. Reports turn the answers into brand mention and domain citation rates with 95% intervals.
+**中文：** AskCrawl API 的示例：调用远程 AskCrawl API，拿到 ChatGPT、Perplexity、Google AI 概览、豆包、DeepSeek 等的网页回答、引用来源和检索词（JSON）。
 
-This repository has small, dependency-free examples. The API itself is a hosted service; there is nothing to install.
+No scraper runs on your side: the examples only call `https://api.askcrawl.com`, and collection happens on the AskCrawl service. AskCrawl records each answer as the platform returned it, with when and how it was collected (surface, login state, region, capture time, sample number, collection line). You never hand over your own AI accounts, and AskCrawl does not sell or rent accounts. To try the examples without signing up, set `API_KEY=ac_DEMO-public-samples-no-charge`, the public demo key: it returns saved sample answers and charges nothing.
+
+The examples have no dependencies. The API itself is a hosted service; there is nothing to install.
 
 | | |
 |---|---|
