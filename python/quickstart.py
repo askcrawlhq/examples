@@ -2,7 +2,7 @@
 
 Standard library only (Python 3.9+).
 
-    export API_KEY="your key"
+    export ASKCRAWL_API_KEY="your key"
     python quickstart.py                      # quote only: free, creates nothing
     python quickstart.py --submit             # submit a real job, then wait and print the answers
 
@@ -16,7 +16,7 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
-import uuid
+import hashlib
 
 API = "https://api.askcrawl.com"
 PROMPTS = ["best crm for small business"]
@@ -30,7 +30,7 @@ def call(method, path, body=None, headers=None):
         method=method,
         data=None if body is None else json.dumps(body).encode(),
         headers={
-            "Authorization": "Bearer " + os.environ["API_KEY"],
+            "Authorization": "Bearer " + os.environ["ASKCRAWL_API_KEY"],
             "Content-Type": "application/json",
             **(headers or {}),
         },
@@ -45,8 +45,8 @@ def call(method, path, body=None, headers=None):
 
 
 def main():
-    if "API_KEY" not in os.environ:
-        sys.exit("Set API_KEY first: https://www.askcrawl.com/console/keys/")
+    if "ASKCRAWL_API_KEY" not in os.environ:
+        sys.exit("Set ASKCRAWL_API_KEY first: https://www.askcrawl.com/console/keys/")
     body = {"prompts": PROMPTS, "engines": ENGINES, "samples": SAMPLES}
 
     quote = call("POST", "/v1/answers/quote", body)["data"]["item"]
@@ -57,8 +57,9 @@ def main():
         print("Quote only. Run with --submit to collect (this is charged).")
         return
 
-    # The same Idempotency-Key on a retry returns the same job instead of creating a second one.
-    key = os.environ.get("IDEMPOTENCY_KEY") or f"quickstart-{uuid.uuid4()}"
+    # Same inputs reuse the same job. Change run-1 to run-2 for another collection.
+    digest = hashlib.sha256(json.dumps(body, sort_keys=True).encode()).hexdigest()[:12]
+    key = os.getenv("IDEMPOTENCY_KEY") or f"examples-python-{digest}-run-1"
     job = call("POST", "/v1/answers", body, {"Idempotency-Key": key, "X-Max-Price": quote["max_charge"]})["data"]["item"]
     print(f"job {job['id']} submitted (Idempotency-Key {key})")
 

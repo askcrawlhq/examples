@@ -4,9 +4,9 @@
 
 **中文：** AskCrawl API 的示例：调用远程 AskCrawl API，拿到 ChatGPT、Perplexity、Google AI 概览、豆包、DeepSeek 等的网页回答、引用来源和检索词（JSON）。
 
-No scraper runs on your side: the examples only call `https://api.askcrawl.com`, and collection happens on the AskCrawl service. AskCrawl records each answer as the platform returned it, with when and how it was collected (surface, login state, region, capture time, sample number, collection line). You never hand over your own AI accounts, and AskCrawl does not sell or rent accounts. To try the examples without signing up, set `API_KEY=ac_DEMO-public-samples-no-charge`, the public demo key: it returns saved sample answers and charges nothing.
+No scraper runs on your side: the examples only call `https://api.askcrawl.com`, and collection happens on the AskCrawl service. AskCrawl records each answer as the platform returned it, with when and how it was collected (surface, login state, region, capture time, sample number). You never hand over your own AI accounts, and AskCrawl does not sell or rent accounts. To try the examples without signing up, set `ASKCRAWL_API_KEY=ac_DEMO-public-samples-no-charge`, the public demo key: it returns saved sample answers and charges nothing.
 
-The examples have no dependencies. The API itself is a hosted service; there is nothing to install.
+The quickstart examples have no dependencies. The API itself is a hosted service; there is nothing to install.
 
 | | |
 |---|---|
@@ -23,19 +23,25 @@ The examples have no dependencies. The API itself is a hosted service; there is 
 | [`python/quickstart.py`](python/quickstart.py) | The same flow in Python, standard library only |
 | [`node/quickstart.mjs`](node/quickstart.mjs) | The same flow in Node.js 18+, no packages |
 | [`python/visibility.py`](python/visibility.py) | Brand mention and domain citation rates for finished jobs |
+| [`n8n/`](n8n/) | A workflow to import: ask your questions every week, one row per answer |
+| [`dify/`](dify/) | A Dify workflow to import: question and platform in, answer and sources out |
+| [`langchain/`](langchain/) | One question to several platforms at once with `ChatOpenAI` |
+| [`coze/`](coze/) | 扣子插件的 OpenAPI 文件。An OpenAPI file for a Coze plugin |
 | [`mcp/`](mcp/) | Connecting an AI assistant to the remote MCP server |
 | [`postman/`](postman/) | A Postman collection of the main flow: catalog, free quote, create a job, read it, report, engine success rates. Set the `api_key` variable. For every endpoint, import [`openapi.json`](https://www.askcrawl.com/openapi.json) into Postman |
 
 ## Before you run anything
 
 1. Create an account and an API key in the [console](https://www.askcrawl.com/console/keys/).
-2. `export API_KEY="your key"`
+2. `export ASKCRAWL_API_KEY="your key"`
 
 The quickstart scripts **only quote by default**. A quote creates no job and costs nothing. They submit a real, charged job only when you pass `--submit`, and they always send a price ceiling (`X-Max-Price`) and an `Idempotency-Key`, so a retry never runs or charges twice.
 
+Rerunning with the same inputs retrieves the same job. To collect again, copy the printed ID into `IDEMPOTENCY_KEY` and change `run-1` to `run-2`.
+
 ## How charging works
 
-You pay per answer from a prepaid balance; there is no subscription. The maximum cost is held when a job is submitted, and each answer is then settled on its own: answered, no-answer and refused results are charged; answers that were not collected are not, and their hold is released. A submitted job cannot be cancelled. See [Billing, holds and settlement](https://www.askcrawl.com/docs/billing/).
+You pay per answer from a prepaid balance; there is no subscription. The maximum cost is held when a job is submitted, and each answer is then settled on its own: answered, no-answer and refused results are charged; answers that were not collected are not, and their hold is released. Only queued answers with no send attempt can be cancelled. Cancellation releases the hold. See [Billing, holds and settlement](https://www.askcrawl.com/docs/billing/).
 
 ## Good to know
 

@@ -1,0 +1,430 @@
+{
+  "name": "AskCrawl: weekly AI answers",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "manual",
+      "name": "Run once",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "triggerAtDay": [
+                1
+              ],
+              "triggerAtHour": 9
+            }
+          ]
+        }
+      },
+      "id": "weekly",
+      "name": "Every Monday",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a1",
+              "name": "prompts",
+              "type": "array",
+              "value": "=[{\"text\": \"best crm for small business\", \"id\": \"crm-1\"}, {\"text\": \"best free crm\", \"id\": \"crm-2\"}]"
+            },
+            {
+              "id": "a2",
+              "name": "engines",
+              "type": "array",
+              "value": "=[\"chatgpt.web\", \"perplexity.web\"]"
+            },
+            {
+              "id": "a3",
+              "name": "max_price",
+              "type": "string",
+              "value": "0.05"
+            },
+            {
+              "id": "a4",
+              "name": "run",
+              "type": "number",
+              "value": 1
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "settings",
+      "name": "Settings",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "method": "POST",
+        "url": "https://api.askcrawl.com/v1/answers",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Idempotency-Key",
+              "value": "=n8n-{{ $workflow.id }}-{{ $now.toFormat(\"yyyy-LL-dd\") }}-{{ JSON.stringify([$json.prompts, $json.engines]).hash(\"md5\").slice(0, 8) }}-run-{{ $json.run }}"
+            },
+            {
+              "name": "X-Max-Price",
+              "value": "={{ $json.max_price }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ prompts: $json.prompts, engines: $json.engines, wait: 40 }) }}",
+        "options": {
+          "timeout": 90000
+        }
+      },
+      "id": "ask",
+      "name": "Ask",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        440,
+        80
+      ],
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "askcrawlBearer01",
+          "name": "AskCrawl API key"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    },
+    {
+      "parameters": {
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "url": "=https://api.askcrawl.com/v1/jobs/{{ $('Ask').first().json.data.item.id }}",
+        "options": {}
+      },
+      "id": "check-the-job",
+      "name": "Check the job",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        660,
+        80
+      ],
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "askcrawlBearer01",
+          "name": "AskCrawl API key"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.data.item.counts.pending }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "equals"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "finished",
+      "name": "Finished?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        880,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "amount": 30
+      },
+      "id": "wait",
+      "name": "Wait 30 s",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        880,
+        280
+      ],
+      "webhookId": "0f4c1b1e-6f0a-4a57-9d0b-5a1c2e7d9f31"
+    },
+    {
+      "parameters": {
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "url": "https://api.askcrawl.com/v1/answers",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "job_id",
+              "value": "={{ $('Ask').first().json.data.item.id }}"
+            },
+            {
+              "name": "limit",
+              "value": "100"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "read-answers",
+      "name": "Read answers",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        1100,
+        80
+      ],
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "askcrawlBearer01",
+          "name": "AskCrawl API key"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "data.items",
+        "options": {}
+      },
+      "id": "split",
+      "name": "One row per answer",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        1320,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f0",
+              "name": "prompt_id",
+              "type": "string",
+              "value": "={{ $json.prompt_id }}"
+            },
+            {
+              "id": "f1",
+              "name": "prompt",
+              "type": "string",
+              "value": "={{ $json.prompt }}"
+            },
+            {
+              "id": "f2",
+              "name": "engine",
+              "type": "string",
+              "value": "={{ $json.engine }}"
+            },
+            {
+              "id": "f3",
+              "name": "status",
+              "type": "string",
+              "value": "={{ $json.status }}"
+            },
+            {
+              "id": "f4",
+              "name": "failure_reason",
+              "type": "string",
+              "value": "={{ $json.failure_reason ?? '' }}"
+            },
+            {
+              "id": "f5",
+              "name": "answer",
+              "type": "string",
+              "value": "={{ $json.text ?? '' }}"
+            },
+            {
+              "id": "f6",
+              "name": "sources_used",
+              "type": "string",
+              "value": "={{ ($json.citations ?? []).filter(c => c.cited).map(c => c.url).join('\\n') }}"
+            },
+            {
+              "id": "f7",
+              "name": "captured_at",
+              "type": "string",
+              "value": "={{ $json.evidence.captured_at ?? '' }}"
+            },
+            {
+              "id": "f8",
+              "name": "job_id",
+              "type": "string",
+              "value": "={{ $json.job_id }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "table",
+      "name": "Table",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1540,
+        80
+      ]
+    }
+  ],
+  "connections": {
+    "Run once": {
+      "main": [
+        [
+          {
+            "node": "Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Every Monday": {
+      "main": [
+        [
+          {
+            "node": "Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Settings": {
+      "main": [
+        [
+          {
+            "node": "Ask",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ask": {
+      "main": [
+        [
+          {
+            "node": "Check the job",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check the job": {
+      "main": [
+        [
+          {
+            "node": "Finished?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Finished?": {
+      "main": [
+        [
+          {
+            "node": "Read answers",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Wait 30 s",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait 30 s": {
+      "main": [
+        [
+          {
+            "node": "Check the job",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read answers": {
+      "main": [
+        [
+          {
+            "node": "One row per answer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "One row per answer": {
+      "main": [
+        [
+          {
+            "node": "Table",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

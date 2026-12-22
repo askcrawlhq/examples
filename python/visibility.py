@@ -2,7 +2,7 @@
 
 Reports are free. Standard library only (Python 3.9+).
 
-    export API_KEY="your key"
+    export ASKCRAWL_API_KEY="your key"
     python visibility.py --brand "Acme" --domain acme.com JOB_ID [JOB_ID ...]
 """
 
@@ -43,7 +43,7 @@ def main():
     request = urllib.request.Request(
         API + "/v1/reports/visibility",
         data=json.dumps(body).encode(),
-        headers={"Authorization": "Bearer " + os.environ["API_KEY"], "Content-Type": "application/json"},
+        headers={"Authorization": "Bearer " + os.environ["ASKCRAWL_API_KEY"], "Content-Type": "application/json"},
     )
     try:
         with urllib.request.urlopen(request, timeout=120) as response:

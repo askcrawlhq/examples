@@ -1,0 +1,350 @@
+app:
+  description: Ask a real AI platform one question and get its answer, the sources it used and what it cost. Charged per answer on your AskCrawl balance.
+  icon: 🔎
+  icon_background: '#E4E9FF'
+  mode: workflow
+  name: 'AskCrawl: real AI answers'
+  use_icon_as_answer_icon: false
+dependencies: []
+kind: app
+version: 0.7.0
+workflow:
+  conversation_variables: []
+  environment_variables:
+  - description: Your key from https://www.askcrawl.com/console/keys/
+    id: 6f0f1b7e-2a53-4a0e-9a41-1c1d6a3f5b20
+    name: ASKCRAWL_API_KEY
+    selector:
+    - env
+    - ASKCRAWL_API_KEY
+    value: ''
+    value_type: secret
+  features:
+    file_upload:
+      enabled: false
+    opening_statement: ''
+    retriever_resource:
+      enabled: false
+    sensitive_word_avoidance:
+      enabled: false
+    speech_to_text:
+      enabled: false
+    suggested_questions: []
+    suggested_questions_after_answer:
+      enabled: false
+    text_to_speech:
+      enabled: false
+      language: ''
+      voice: ''
+  graph:
+    edges:
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: start
+        targetType: code
+      id: start-source-build-target
+      source: start
+      sourceHandle: source
+      target: build
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: code
+        targetType: http-request
+      id: build-source-ask-target
+      source: build
+      sourceHandle: source
+      target: ask
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: http-request
+        targetType: code
+      id: ask-source-read-target
+      source: ask
+      sourceHandle: source
+      target: read
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: code
+        targetType: end
+      id: read-source-end-target
+      source: read
+      sourceHandle: source
+      target: end
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: http-request
+        targetType: code
+      id: ask-fail-branch-read-target
+      source: ask
+      sourceHandle: fail-branch
+      target: read
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    nodes:
+    - data:
+        desc: ''
+        selected: false
+        title: Start
+        type: start
+        variables:
+        - label: Question
+          max_length: 2000
+          options: []
+          required: true
+          type: paragraph
+          variable: question
+        - label: Engine ID (see askcrawl.com/engines)
+          max_length: 60
+          options: []
+          required: true
+          type: text-input
+          variable: engine
+          default: perplexity.api
+      height: 116
+      id: start
+      position:
+        x: 30
+        y: 280
+      positionAbsolute:
+        x: 30
+        y: 280
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+    - data:
+        desc: ''
+        selected: false
+        title: Build the request
+        type: code
+        code_language: python3
+        code: |
+          import json
+
+
+          def main(question: str, engine: str) -> dict:
+              # json.dumps keeps quotes and line breaks in the question valid.
+              return {"body": json.dumps({"model": engine.strip(), "messages": [{"role": "user", "content": question}]})}
+        outputs:
+          body:
+            children: null
+            type: string
+        variables:
+        - value_selector:
+          - start
+          - question
+          value_type: string
+          variable: question
+        - value_selector:
+          - start
+          - engine
+          value_type: string
+          variable: engine
+      height: 54
+      id: build
+      position:
+        x: 334
+        y: 280
+      positionAbsolute:
+        x: 334
+        y: 280
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+    - data:
+        desc: ''
+        selected: false
+        title: Ask AskCrawl
+        type: http-request
+        method: post
+        url: https://api.askcrawl.com/v1/chat/completions
+        authorization:
+          type: api-key
+          config:
+            type: bearer
+            api_key: '{{#env.ASKCRAWL_API_KEY#}}'
+            header: ''
+        headers: Idempotency-Key:dify-{{#sys.workflow_run_id#}}
+        params: ''
+        body:
+          type: json
+          data:
+          - id: key-value-1
+            key: ''
+            type: text
+            value: '{{#build.body#}}'
+        variables: []
+        ssl_verify: true
+        timeout:
+          max_connect_timeout: 10
+          max_read_timeout: 300
+          max_write_timeout: 30
+        error_strategy: fail-branch
+        retry_config:
+          retry_enabled: true
+          max_retries: 2
+          retry_interval: 2000
+      height: 114
+      id: ask
+      position:
+        x: 638
+        y: 280
+      positionAbsolute:
+        x: 638
+        y: 280
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+    - data:
+        desc: ''
+        selected: false
+        title: Read the answer
+        type: code
+        code_language: python3
+        code: |
+          import json
+
+          HELP = {
+              "400": "Check the engine ID at askcrawl.com/engines",
+              "401": "Check ASKCRAWL_API_KEY under Environment Variables",
+              "402": "Add funds, or raise this key's spending limit",
+              "429": "Too many requests. Wait a minute and run it again",
+              "502": "This platform could not be collected and was not charged. Run it again or try another engine",
+              "504": "Still running and may still be charged. Read it later at askcrawl.com/console/jobs instead of asking again",
+          }
+
+
+          def main(body: str, failed: str) -> dict:
+              # Dify passes no body when the request fails, only "... status code 401".
+              reply = json.loads(body) if body else {}
+              failed = failed or ""
+              code = failed[-3:]
+              details = reply.get("askcrawl") or {}
+              choices = reply.get("choices") or [{}]
+              return {
+                  "answer": (choices[0].get("message") or {}).get("content") or "",
+                  "sources": reply.get("citations") or [],
+                  "searches": details.get("search_queries") or [],
+                  "charged": details.get("charged") or "",
+                  "job_id": details.get("job_id") or "",
+                  "error": f"{HELP[code]} ({code})" if code in HELP else failed,
+              }
+        outputs:
+          answer:
+            children: null
+            type: string
+          sources:
+            children: null
+            type: array[string]
+          searches:
+            children: null
+            type: array[string]
+          charged:
+            children: null
+            type: string
+          job_id:
+            children: null
+            type: string
+          error:
+            children: null
+            type: string
+        variables:
+        - value_selector:
+          - ask
+          - body
+          value_type: string
+          variable: body
+        - value_selector:
+          - ask
+          - error_message
+          value_type: string
+          variable: failed
+      height: 54
+      id: read
+      position:
+        x: 942
+        y: 280
+      positionAbsolute:
+        x: 942
+        y: 280
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+    - data:
+        desc: ''
+        selected: false
+        title: End
+        type: end
+        outputs:
+        - value_selector:
+          - read
+          - answer
+          value_type: string
+          variable: answer
+        - value_selector:
+          - read
+          - sources
+          value_type: array[string]
+          variable: sources
+        - value_selector:
+          - read
+          - searches
+          value_type: array[string]
+          variable: searches
+        - value_selector:
+          - read
+          - charged
+          value_type: string
+          variable: charged
+        - value_selector:
+          - read
+          - job_id
+          value_type: string
+          variable: job_id
+        - value_selector:
+          - read
+          - error
+          value_type: string
+          variable: error
+      height: 190
+      id: end
+      position:
+        x: 1246
+        y: 280
+      positionAbsolute:
+        x: 1246
+        y: 280
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 244
+    viewport:
+      x: 0
+      y: 0
+      zoom: 0.8

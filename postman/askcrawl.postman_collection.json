@@ -33,6 +33,11 @@
    "key": "job_id",
    "value": "",
    "description": "id returned by Create a job"
+  },
+  {
+   "key": "request_id",
+   "value": "examples-postman-crm-b977536d-run-1",
+   "description": "Rerun with this ID at no extra charge. For a new run, change run-1 to run-2."
   }
  ],
  "item": [
@@ -90,7 +95,17 @@
      }
     }
    },
-   "response": []
+   "response": [],
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "if (pm.response.code === 200) pm.collectionVariables.set(\"max_price\", pm.response.json().data.item.max_charge);"
+      ]
+     }
+    }
+   ]
   },
   {
    "name": "3. Create a job",
@@ -99,7 +114,7 @@
     "header": [
      {
       "key": "Idempotency-Key",
-      "value": "{{$guid}}"
+      "value": "{{request_id}}"
      },
      {
       "key": "X-Max-Price",
@@ -120,7 +135,7 @@
       "answers"
      ]
     },
-    "description": "Charged. The maximum is held at submission and each answer is settled on its own; failed captures are free. Use the max_charge from the quote as X-Max-Price. Idempotency-Key gets a new value per send here; when retrying the same request yourself, reuse the same value. Optional: webhook_url (https) for a signed job.completed event, wait (0-50 s) to get a finished job back directly.",
+    "description": "Charged. The maximum is held at submission and each answer is settled on its own; failed captures are free. Use the max_charge from the quote as X-Max-Price. Rerun with this ID at no extra charge. For a new run, change run-1 to run-2. Optional: webhook_url (https) for a signed job.completed event, wait (0-50 s) to get a finished job back directly.",
     "body": {
      "mode": "raw",
      "raw": "{\n  \"prompts\": [\n    \"best crm for small business\"\n  ],\n  \"engines\": [\n    \"chatgpt.web\",\n    \"perplexity.web\"\n  ],\n  \"samples\": 3\n}",
@@ -131,7 +146,17 @@
      }
     }
    },
-   "response": []
+   "response": [],
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "if (pm.response.code >= 200 && pm.response.code < 300) pm.collectionVariables.set(\"job_id\", pm.response.json().data.item.id);"
+      ]
+     }
+    }
+   ]
   },
   {
    "name": "4. Get a job",

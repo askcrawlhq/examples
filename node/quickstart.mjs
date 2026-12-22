@@ -1,24 +1,24 @@
 // Ask AI platforms a question several times and read back the answers and sources.
 // Node.js 18+, no packages.
 //
-//   export API_KEY="your key"
+//   export ASKCRAWL_API_KEY="your key"
 //   node quickstart.mjs            # quote only: free, creates nothing
 //   node quickstart.mjs --submit   # submit a real job, then wait and print the answers
 //
 // Edit PROMPTS, ENGINES and SAMPLES below. Platform IDs and prices: https://api.askcrawl.com/v1/catalog
-import { randomUUID } from "node:crypto";
+import { createHash } from "node:crypto";
 
 const API = "https://api.askcrawl.com";
 const PROMPTS = ["best crm for small business"];
 const ENGINES = ["chatgpt.web", "perplexity.web"];
 const SAMPLES = 3; // each prompt is asked this many times on each platform
 
-if (!process.env.API_KEY) throw new Error("Set API_KEY first: https://www.askcrawl.com/console/keys/");
+if (!process.env.ASKCRAWL_API_KEY) throw new Error("Set ASKCRAWL_API_KEY first: https://www.askcrawl.com/console/keys/");
 
 async function call(method, path, body, headers = {}) {
   const response = await fetch(API + path, {
     method,
-    headers: { Authorization: `Bearer ${process.env.API_KEY}`, "Content-Type": "application/json", ...headers },
+    headers: { Authorization: `Bearer ${process.env.ASKCRAWL_API_KEY}`, "Content-Type": "application/json", ...headers },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
   const payload = await response.json();
@@ -38,8 +38,9 @@ if (!process.argv.includes("--submit")) {
   process.exit(0);
 }
 
-// The same Idempotency-Key on a retry returns the same job instead of creating a second one.
-const key = process.env.IDEMPOTENCY_KEY ?? `quickstart-${randomUUID()}`;
+// Same inputs reuse the same job. Change run-1 to run-2 for another collection.
+const digest = createHash("sha256").update(JSON.stringify(body)).digest("hex").slice(0, 12);
+const key = process.env.IDEMPOTENCY_KEY || `examples-node-${digest}-run-1`;
 let job = (await call("POST", "/v1/answers", body, { "Idempotency-Key": key, "X-Max-Price": quote.max_charge })).data.item;
 console.log(`job ${job.id} submitted (Idempotency-Key ${key})`);
 

@@ -1,0 +1,227 @@
+openapi: 3.0.1
+info:
+  title: AskCrawl
+  version: v1
+  description: 在豆包、DeepSeek、元宝、千问、ChatGPT、Perplexity 等平台的网页、手机 App 和官方接口里提问，拿回真实回答和来源。按条收费，没采到不收费。 Ask real AI platforms and get their answers and sources. Charged per answer; answers that could not be collected are free.
+servers:
+- url: https://api.askcrawl.com/v1
+paths:
+  /answers/quote:
+    post:
+      operationId: quoteAnswers
+      summary: 先看最多花多少钱，不收费。See the most a request can cost. Free.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                prompts:
+                  type: array
+                  description: 要问的问题。Questions
+                  items:
+                    type: string
+                engines:
+                  type: array
+                  description: 平台编号，例如 doubao.app、deepseek.api、chatgpt.web。全部见 https://www.askcrawl.com/zh/engines/ 。Engine ID; full list at https://www.askcrawl.com/engines/
+                  items:
+                    type: string
+              required:
+              - prompts
+              - engines
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      item:
+                        type: object
+                        properties:
+                          max_charge:
+                            type: string
+                            description: 最多多少美元。The most it can cost, in US dollars
+        default:
+          description: 出错，message 写了原因。Error; message says why
+  /responses:
+    post:
+      operationId: askAI
+      summary: 向一个 AI 平台问一个问题，按条收费。立刻返回编号，再用 getAnswer 取回答。Ask one AI platform one question, charged per answer. Returns an ID at once; read it with getAnswer.
+      parameters:
+      - name: X-Max-Price
+        in: header
+        required: true
+        description: 这次最多花多少美元，可能超过就不提交、不收费。The most this may cost in US dollars
+        schema:
+          type: string
+          default: '0.05'
+      - name: Idempotency-Key
+        in: header
+        required: true
+        description: 自己定的编号，只用英文、数字和横线，例如 2026-12-22-crm-doubao-1。同一个编号再发，拿回同一条，不再收费；问新问题要换编号。Your own ID, letters, digits and hyphens. Sending it again returns the same answer at no charge; use a new one for a new question
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                model:
+                  type: string
+                  description: 平台编号，例如 doubao.app、deepseek.api、chatgpt.web。全部见 https://www.askcrawl.com/zh/engines/ 。Engine ID; full list at https://www.askcrawl.com/engines/
+                input:
+                  type: string
+                  description: 要问的问题。The question
+                background:
+                  type: boolean
+                  description: 固定填 true。Always true
+                  default: true
+              required:
+              - model
+              - input
+              - background
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                    description: 回答编号，给 getAnswer 用。Pass it to getAnswer
+                  status:
+                    type: string
+                    description: 'completed 是采到了；queued 或 in_progress 是还在跑；failed 是没采到，不收费。completed: ready. queued or in_progress: still running. failed: not collected, not charged'
+                  output:
+                    type: array
+                    description: 回答正文在 content 的 text 里。The answer is in content, text
+                    items:
+                      type: object
+                      properties:
+                        content:
+                          type: array
+                          description: 正文。Text parts
+                          items:
+                            type: object
+                            properties:
+                              text:
+                                type: string
+                                description: 回答正文和来源。The answer and its sources
+                  search_results:
+                    type: array
+                    description: 来源。Sources
+                    items:
+                      type: object
+                      properties:
+                        url:
+                          type: string
+                          description: 网址。URL
+                        title:
+                          type: string
+                          description: 标题。Title
+                        cited:
+                          type: boolean
+                          description: 'true 是回答里用到的，false 是只搜到没用。true: used in the answer. false: only found'
+                  error:
+                    type: object
+                    properties:
+                      message:
+                        type: string
+                        description: 没采到的原因。Why it was not collected
+                  askcrawl:
+                    type: object
+                    properties:
+                      charged:
+                        type: string
+                        description: 实际收了多少美元。US dollars charged
+                      search_queries:
+                        type: array
+                        description: AI 自己搜了哪些词。What the AI searched for
+                        items:
+                          type: string
+        default:
+          description: 出错，message 写了原因。Error; message says why
+  /responses/{id}:
+    get:
+      operationId: getAnswer
+      summary: 用编号取回答和来源，不收费。status 还是 queued 或 in_progress 就过一会儿再取，不要重新提问。Read an answer by ID, free. If it is still running, call this again later instead of asking again.
+      parameters:
+      - name: id
+        in: path
+        required: true
+        description: askAI 返回的 id。The id from askAI
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                    description: 回答编号，给 getAnswer 用。Pass it to getAnswer
+                  status:
+                    type: string
+                    description: 'completed 是采到了；queued 或 in_progress 是还在跑；failed 是没采到，不收费。completed: ready. queued or in_progress: still running. failed: not collected, not charged'
+                  output:
+                    type: array
+                    description: 回答正文在 content 的 text 里。The answer is in content, text
+                    items:
+                      type: object
+                      properties:
+                        content:
+                          type: array
+                          description: 正文。Text parts
+                          items:
+                            type: object
+                            properties:
+                              text:
+                                type: string
+                                description: 回答正文和来源。The answer and its sources
+                  search_results:
+                    type: array
+                    description: 来源。Sources
+                    items:
+                      type: object
+                      properties:
+                        url:
+                          type: string
+                          description: 网址。URL
+                        title:
+                          type: string
+                          description: 标题。Title
+                        cited:
+                          type: boolean
+                          description: 'true 是回答里用到的，false 是只搜到没用。true: used in the answer. false: only found'
+                  error:
+                    type: object
+                    properties:
+                      message:
+                        type: string
+                        description: 没采到的原因。Why it was not collected
+                  askcrawl:
+                    type: object
+                    properties:
+                      charged:
+                        type: string
+                        description: 实际收了多少美元。US dollars charged
+                      search_queries:
+                        type: array
+                        description: AI 自己搜了哪些词。What the AI searched for
+                        items:
+                          type: string
+        default:
+          description: 出错，message 写了原因。Error; message says why
