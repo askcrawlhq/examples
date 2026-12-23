@@ -22,7 +22,7 @@
   {
    "key": "api_key",
    "value": "",
-   "description": "Your API key, from https://www.askcrawl.com/console/keys/"
+   "description": "Your API key, from https://www.askcrawl.com/console/keys/?utm_source=postman"
   },
   {
    "key": "max_price",

@@ -13,7 +13,7 @@ const PROMPTS = ["best crm for small business"];
 const ENGINES = ["chatgpt.web", "perplexity.web"];
 const SAMPLES = 3; // each prompt is asked this many times on each platform
 
-if (!process.env.ASKCRAWL_API_KEY) throw new Error("Set ASKCRAWL_API_KEY first: https://www.askcrawl.com/console/keys/");
+if (!process.env.ASKCRAWL_API_KEY) throw new Error("Set ASKCRAWL_API_KEY first: https://www.askcrawl.com/console/keys/?utm_source=github-examples");
 
 async function call(method, path, body, headers = {}) {
   const response = await fetch(API + path, {

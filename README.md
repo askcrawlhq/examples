@@ -32,7 +32,7 @@ The quickstart examples have no dependencies. The API itself is a hosted service
 
 ## Before you run anything
 
-1. Create an account and an API key in the [console](https://www.askcrawl.com/console/keys/).
+1. Create an account and an API key in the [console](https://www.askcrawl.com/console/keys/?utm_source=github-examples).
 2. `export ASKCRAWL_API_KEY="your key"`
 
 The quickstart scripts **only quote by default**. A quote creates no job and costs nothing. They submit a real, charged job only when you pass `--submit`, and they always send a price ceiling (`X-Max-Price`) and an `Idempotency-Key`, so a retry never runs or charges twice.

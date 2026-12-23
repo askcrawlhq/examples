@@ -2,9 +2,22 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "com.askcrawl/mcp",
   "title": "AskCrawl",
-  "description": "Collect real answers and sources from AI platforms, with repeated samples and saved evidence.",
-  "version": "1.0.0",
+  "description": "Real answers from ChatGPT, Perplexity, Google AI, Doubao and DeepSeek, with sources and searches.",
+  "version": "1.1.0",
   "websiteUrl": "https://www.askcrawl.com/docs/mcp/",
+  "repository": {
+    "url": "https://github.com/askcrawlhq/askcrawl-plugin",
+    "source": "github"
+  },
+  "icons": [
+    {
+      "src": "https://www.askcrawl.com/logo.png",
+      "mimeType": "image/png",
+      "sizes": [
+        "512x512"
+      ]
+    }
+  ],
   "remotes": [
     {
       "type": "streamable-http",

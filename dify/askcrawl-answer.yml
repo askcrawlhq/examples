@@ -11,7 +11,7 @@ version: 0.7.0
 workflow:
   conversation_variables: []
   environment_variables:
-  - description: Your key from https://www.askcrawl.com/console/keys/
+  - description: Your key from https://www.askcrawl.com/console/keys/?utm_source=dify
     id: 6f0f1b7e-2a53-4a0e-9a41-1c1d6a3f5b20
     name: ASKCRAWL_API_KEY
     selector:

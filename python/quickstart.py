@@ -46,7 +46,7 @@ def call(method, path, body=None, headers=None):
 
 def main():
     if "ASKCRAWL_API_KEY" not in os.environ:
-        sys.exit("Set ASKCRAWL_API_KEY first: https://www.askcrawl.com/console/keys/")
+        sys.exit("Set ASKCRAWL_API_KEY first: https://www.askcrawl.com/console/keys/?utm_source=github-examples")
     body = {"prompts": PROMPTS, "engines": ENGINES, "samples": SAMPLES}
 
     quote = call("POST", "/v1/answers/quote", body)["data"]["item"]

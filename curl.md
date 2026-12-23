@@ -1,7 +1,7 @@
 # AskCrawl with curl
 
 ```bash
-export ASKCRAWL_API_KEY="your key"   # https://www.askcrawl.com/console/keys/
+export ASKCRAWL_API_KEY="your key"   # https://www.askcrawl.com/console/keys/?utm_source=github-examples
 ```
 
 ## 1. Quote (free, creates nothing)
