@@ -11,7 +11,8 @@ The quickstart examples have no dependencies. The API itself is a hosted service
 | | |
 |---|---|
 | REST API | `https://api.askcrawl.com` · [docs](https://www.askcrawl.com/docs/) · [OpenAPI](https://www.askcrawl.com/openapi.json) |
-| MCP server | `https://api.askcrawl.com/mcp` (Streamable HTTP, OAuth or API key) · [docs](https://www.askcrawl.com/docs/mcp/) |
+| Official clients | Python: [`askcrawl` on PyPI](https://pypi.org/project/askcrawl/) · Node.js: [`askcrawl` on npm](https://www.npmjs.com/package/askcrawl) |
+| MCP server | `https://api.askcrawl.com/mcp` (Streamable HTTP, OAuth or API key; or `uvx askcrawl-mcp` / `npx askcrawl-mcp`) · [docs](https://www.askcrawl.com/docs/mcp/) |
 | Platforms and prices | [askcrawl.com/engines](https://www.askcrawl.com/engines/) · machine-readable: [`/v1/catalog`](https://api.askcrawl.com/v1/catalog) |
 | For AI agents | [llms.txt](https://www.askcrawl.com/llms.txt) · [agents.md](https://www.askcrawl.com/agents.md) |
 
