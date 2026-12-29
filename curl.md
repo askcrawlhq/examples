@@ -46,7 +46,7 @@ Finished answers can be read while the job is still running. While `page.next_cu
 test -n "$JOB_ID" && curl "https://api.askcrawl.com/v1/answers?job_id=$JOB_ID" -H "Authorization: Bearer $ASKCRAWL_API_KEY"
 ```
 
-Each answer has `status`, `text`, `markdown` and `citations`. In `citations`, `cited: true` means the source was used in the answer, `false` means it was only found while searching, and `null` means the platform does not let us tell.
+Each answer has `status`, `text`, `markdown` and `citations`. In `citations`, `cited: true` means the source was used in the answer, `false` means listed only, and `null` or a missing field means unknown.
 
 ## 5. Brand and domain report (free)
 

@@ -24,7 +24,7 @@ The quickstart examples have no dependencies. The API itself is a hosted service
 | [`python/quickstart.py`](python/quickstart.py) | The same flow in Python, standard library only |
 | [`node/quickstart.mjs`](node/quickstart.mjs) | The same flow in Node.js 18+, no packages |
 | [`python/visibility.py`](python/visibility.py) | Brand mention and domain citation rates for finished jobs |
-| [`n8n/`](n8n/) | A workflow to import: ask your questions every week, one row per answer |
+| [`n8n/`](n8n/) | 每周问豆包、DeepSeek、千问：还推荐你吗，谁顶替了你，周报发到飞书。Also a simpler workflow: ask any platform every week, one row per answer |
 | [`dify/`](dify/) | A Dify workflow to import: question and platform in, answer and sources out |
 | [`langchain/`](langchain/) | One question to several platforms at once with `ChatOpenAI` |
 | [`coze/`](coze/) | 扣子插件的 OpenAPI 文件。An OpenAPI file for a Coze plugin |

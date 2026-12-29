@@ -1,0 +1,581 @@
+{
+  "name": "每周问豆包、DeepSeek、千问：谁顶替了你",
+  "nodes": [
+    {
+      "parameters": {
+        "width": 620,
+        "height": 230,
+        "content": "## 每周问豆包、DeepSeek、千问：还推荐你吗，谁顶替了你\n\n1. 建一个 **Bearer Auth** 凭证，填 AskCrawl Key，在 5 个 HTTP 节点里选它。\n2. 打开 **设置**，改品牌、竞品、题和平台。\n3. 点 **手动跑一次**。看 **周报** 的文字，**明细** 能下载成 CSV。\n4. 要自动发飞书，把群机器人地址填进 **设置**。发布后每周一 9 点跑。\n\n从第二批起，自动和上一批比。"
+      },
+      "id": "n1",
+      "name": "说明",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -260
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "n2",
+      "name": "手动跑一次",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "triggerAtDay": [
+                1
+              ],
+              "triggerAtHour": 9
+            }
+          ]
+        }
+      },
+      "id": "n3",
+      "name": "每周一 9 点",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"我的品牌\": {\n    \"brand\": \"Manner\",\n    \"aliases\": [\n      \"Manner Coffee\"\n    ]\n  },\n  \"竞品\": [\n    {\n      \"brand\": \"瑞幸\",\n      \"aliases\": [\n        \"瑞幸咖啡\",\n        \"luckin\"\n      ]\n    },\n    {\n      \"brand\": \"库迪\",\n      \"aliases\": [\n        \"库迪咖啡\"\n      ]\n    },\n    {\n      \"brand\": \"星巴克\"\n    }\n  ],\n  \"题\": [\n    \"上班路上顺手买咖啡，哪个牌子性价比高？\",\n    \"不爱喝苦的，连锁咖啡点哪家的拿铁？\",\n    \"公司团建要订三十杯咖啡，订哪家合适？\"\n  ],\n  \"平台\": [\n    \"doubao.web\",\n    \"deepseek.web\",\n    \"qwen.web\"\n  ],\n  \"每题问几次\": 1,\n  \"一次最多花多少美元\": \"0.30\",\n  \"这组题叫什么\": \"每周咖啡\",\n  \"第几次跑\": 1,\n  \"飞书机器人地址\": \"\"\n}",
+        "options": {}
+      },
+      "id": "n4",
+      "name": "设置",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "method": "POST",
+        "url": "https://api.askcrawl.com/v1/answers",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Idempotency-Key",
+              "value": "=n8n-{{ $workflow.id }}-{{ $now.toFormat('yyyy-LL-dd') }}-{{ JSON.stringify($json).hash('md5').slice(0, 12) }}"
+            },
+            {
+              "name": "X-Max-Price",
+              "value": "={{ $json['一次最多花多少美元'] }}"
+            },
+            {
+              "name": "X-Source",
+              "value": "n8n-weekly-cn"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ prompts: $json['题'], engines: $json['平台'], samples: $json['每题问几次'], brands: [$json['我的品牌'], ...$json['竞品']], tags: [$json['这组题叫什么']], partial: true, wait: 40 }) }}",
+        "options": {
+          "timeout": 90000
+        }
+      },
+      "id": "n5",
+      "name": "提问",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        440,
+        80
+      ],
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "askcrawlBearer01",
+          "name": "AskCrawl API key"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    },
+    {
+      "parameters": {
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "url": "=https://api.askcrawl.com/v1/jobs/{{ $('提问').first().json.data.item.id }}",
+        "options": {}
+      },
+      "id": "n6",
+      "name": "查进度",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        660,
+        80
+      ],
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "askcrawlBearer01",
+          "name": "AskCrawl API key"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.data.item.counts.pending }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "equals"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "n7",
+      "name": "采完了吗",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        880,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "amount": 30
+      },
+      "id": "n8",
+      "name": "等 30 秒",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        880,
+        280
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "url": "https://api.askcrawl.com/v1/answers",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "job_id",
+              "value": "={{ $('提问').first().json.data.item.id }}"
+            },
+            {
+              "name": "limit",
+              "value": "100"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "n9",
+      "name": "取这一批",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        1100,
+        80
+      ],
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "askcrawlBearer01",
+          "name": "AskCrawl API key"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    },
+    {
+      "parameters": {
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "url": "https://api.askcrawl.com/v1/jobs",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "tag",
+              "value": "={{ $('设置').first().json['这组题叫什么'] }}"
+            },
+            {
+              "name": "limit",
+              "value": "20"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "n10",
+      "name": "找以前的批次",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        1320,
+        80
+      ],
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "askcrawlBearer01",
+          "name": "AskCrawl API key"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    },
+    {
+      "parameters": {
+        "jsCode": "// 同一组题里，比这一批早的最近一批。没有就用这一批自己，后面会写成“第一次跑”。\nconst now = $('查进度').last().json.data.item;\nconst before = ($input.first().json.data.items ?? [])\n  .filter((job) => job.id !== now.id && job.created_at < now.created_at && job.counts.pending === 0 && job.counts.answered > 0)\n  .sort((a, b) => (a.created_at < b.created_at ? 1 : -1))[0];\nreturn [{ json: { id: (before ?? now).id, first: !before, at: before?.created_at ?? null } }];"
+      },
+      "id": "n11",
+      "name": "挑上一批",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1540,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "url": "https://api.askcrawl.com/v1/answers",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "job_id",
+              "value": "={{ $json.id }}"
+            },
+            {
+              "name": "limit",
+              "value": "100"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "n12",
+      "name": "取上一批",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        1760,
+        80
+      ],
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "askcrawlBearer01",
+          "name": "AskCrawl API key"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    },
+    {
+      "parameters": {
+        "jsCode": "// 每道题、每个平台一行：这次提没提你、第一个提的是谁、和上一批比有什么变化。\nconst cfg = $('设置').first().json, me = cfg['我的品牌'].brand;\nconst now = $('取这一批').first().json.data.items, prev = $('取上一批').first().json.data.items;\nconst last = $('挑上一批').first().json;\nconst NAMES = { doubao: '豆包', deepseek: 'DeepSeek', qwen: '千问', yuanbao: '元宝', kimi: 'Kimi', ernie: '文心', baidu: '百度 AI' };\nconst KINDS = { web: ' 网页', app: ' App', api: ' 接口' };\nconst nameOf = (engine) => { const [who, kind = ''] = engine.split('.'); return (NAMES[who] ?? who) + (KINDS[kind] ?? ` ${kind}`); };\nconst group = (items) => {\n  const all = new Map();\n  for (const a of items) {\n    const key = `${a.prompt}\\n${a.engine}`, g = all.get(key) ?? { prompt: a.prompt, engine: a.engine, got: 0, hits: 0, seen: new Set(), first: [], used: new Set(), failed: null };\n    all.set(key, g);\n    if (a.status !== 'answered') { g.failed = a.failure_reason ?? a.status; continue; }\n    g.got += 1;\n    const brands = [...(a.brands ?? [])].sort((x, y) => x.position - y.position);\n    for (const b of brands) g.seen.add(b.brand);\n    if (brands[0]) g.first.push(brands[0].brand);\n    if (g.seen.has(me) && brands.some((b) => b.brand === me)) g.hits += 1;\n    for (const c of a.citations ?? []) if (c.cited !== false) g.used.add(c.domain);\n  }\n  return all;\n};\nconst current = group(now), before = last.first ? new Map() : group(prev);\nconst rows = [...current].map(([key, g]) => {\n  const old = before.get(key);\n  let change = '';\n  if (!g.got) change = '这次没采到，不收费';\n  else if (!old || !old.got) change = last.first ? '第一次跑' : '上一批没有这道题';\n  else if (old.hits && !g.hits) {\n    const fresh = [...g.seen].filter((b) => !old.seen.has(b));\n    const there = [...g.seen];\n    change = `掉了：上次提到你，这次没有。${fresh.length ? `新出现 ${fresh.join('、')}` : there.length ? `这次提到 ${there.join('、')}` : '你和竞品都没提'}`;\n  } else if (!old.hits && g.hits) change = '新增：上次没提你，这次提到了';\n  else change = g.hits ? '两次都提到你' : '两次都没提你';\n  return { 题: g.prompt, 平台: nameOf(g.engine), 提到你: g.got ? `${g.hits}/${g.got}` : '没采到', 最先提到: g.first.join('、') || '竞品名单里的都没提', 提到了谁: [...g.seen].join('、'), 变化: change, 来源网站: [...g.used].slice(0, 8).join('、'), 没采到的原因: g.failed ?? '' };\n});\nconst got = rows.filter((r) => r.提到你 !== '没采到'), hit = got.filter((r) => !r.提到你.startsWith('0/'));\nconst pick = (word) => rows.filter((r) => r.变化.startsWith(word)).map((r) => `· ${r.平台}「${r.题}」 ${r.变化.replace(/^.{2}：/, '')}`);\nconst rivals = {};\nfor (const r of got) if (r.提到你.startsWith('0/')) for (const b of r.提到了谁.split('、').filter(Boolean)) rivals[b] = (rivals[b] ?? 0) + 1;\nconst top = Object.entries(rivals).sort((a, b) => b[1] - a[1]).map(([b, n]) => `${b} ${n} 处`).join('，');\nconst text = [\n  `${me}：${got.length} 处问到回答，${hit.length} 处提到你`,\n  top ? `没提你的地方，提的是：${top}` : '',\n  last.first ? '第一次跑，下周起自动和这一批比。' : `和 ${String(last.at).slice(0, 10)} 那批比：`,\n  ...pick('掉了'), ...pick('新增'),\n  !last.first && !pick('掉了').length && !pick('新增').length ? '· 没有变化' : '',\n  rows.length > got.length ? `${rows.length - got.length} 处没采到，不收费` : '',\n  cfg['每题问几次'] < 3 ? '每题只问了一次，AI 每次回答本来就会变。要拿这个下结论，把“每题问几次”改成 3。' : '',\n].filter(Boolean).join('\\n');\nreturn [{ json: { text, rows } }];\n"
+      },
+      "id": "n13",
+      "name": "周报",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1980,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "rows",
+        "options": {}
+      },
+      "id": "n14",
+      "name": "明细",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        2200,
+        -20
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "csv",
+        "options": {
+          "fileName": "ai-weekly.csv"
+        }
+      },
+      "id": "n15",
+      "name": "下载 CSV",
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        2420,
+        -20
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "f1",
+              "leftValue": "={{ $('设置').first().json['飞书机器人地址'] }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "n16",
+      "name": "填了飞书地址吗",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2200,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('设置').first().json['飞书机器人地址'] }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ msg_type: 'text', content: { text: $json.text } }) }}",
+        "options": {}
+      },
+      "id": "n17",
+      "name": "发到飞书群",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        2420,
+        180
+      ]
+    }
+  ],
+  "connections": {
+    "手动跑一次": {
+      "main": [
+        [
+          {
+            "node": "设置",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "每周一 9 点": {
+      "main": [
+        [
+          {
+            "node": "设置",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "设置": {
+      "main": [
+        [
+          {
+            "node": "提问",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "提问": {
+      "main": [
+        [
+          {
+            "node": "查进度",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "查进度": {
+      "main": [
+        [
+          {
+            "node": "采完了吗",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "采完了吗": {
+      "main": [
+        [
+          {
+            "node": "取这一批",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "等 30 秒",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "等 30 秒": {
+      "main": [
+        [
+          {
+            "node": "查进度",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "取这一批": {
+      "main": [
+        [
+          {
+            "node": "找以前的批次",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "找以前的批次": {
+      "main": [
+        [
+          {
+            "node": "挑上一批",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "挑上一批": {
+      "main": [
+        [
+          {
+            "node": "取上一批",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "取上一批": {
+      "main": [
+        [
+          {
+            "node": "周报",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "周报": {
+      "main": [
+        [
+          {
+            "node": "明细",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "填了飞书地址吗",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "明细": {
+      "main": [
+        [
+          {
+            "node": "下载 CSV",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "填了飞书地址吗": {
+      "main": [
+        [
+          {
+            "node": "发到飞书群",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
