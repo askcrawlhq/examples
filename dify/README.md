@@ -1,3 +1,12 @@
+# Dify 流程：问豆包、DeepSeek，写品牌周报
+
+| 导入哪个 | 做什么 |
+|---|---|
+| [`weekly-brand-report.yml`](weekly-brand-report.yml) · [说明](weekly-brand-report.md) | 用 AskCrawl 把一批题拿去问豆包和 DeepSeek 的手机 App，写成一份能直接转发的品牌周报 |
+| [`askcrawl-answer.yml`](askcrawl-answer.yml) · 说明在下面 | 一道题问一个平台，拿回答和来源。One question, one platform |
+
+---
+
 # Dify: ask one AI platform one question
 
 [`askcrawl-answer.yml`](askcrawl-answer.yml) is a Dify workflow. Give it a question and an [engine ID](https://www.askcrawl.com/engines/); it returns the answer, its sources, what the AI searched for and what it cost.

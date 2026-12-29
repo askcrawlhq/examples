@@ -1,3 +1,13 @@
+# n8n 流程：查 AI 推荐了谁，核对 GEO 报告
+
+| 导入哪个 | 做什么 |
+|---|---|
+| [`check-geo-report.json`](check-geo-report.json) · [说明](check-geo-report.md) | 服务商交来一份 GEO 报告，用 AskCrawl 抽 10 题重问，标出对不上的 |
+| [`china-ai-weekly.json`](china-ai-weekly.json) · 说明在下面 | 每周问豆包、DeepSeek、千问，还推荐你吗，谁顶替了你 |
+| [`weekly-ai-answers.json`](weekly-ai-answers.json) · [English](#ask-any-ai-platform-every-week-one-row-per-answer) | Ask any AI platform every week, one row per answer |
+
+---
+
 # n8n：每周问豆包、DeepSeek、千问，还推荐你吗，谁顶替了你
 
 导入 [`china-ai-weekly.json`](china-ai-weekly.json)，填上品牌、竞品和几道客户会问的题。它去豆包、DeepSeek、千问的网页真问一遍，等回答齐了，和上一批逐题比，给你一段能直接发群里的周报，另有一张明细表能下载成 CSV。
@@ -15,11 +25,11 @@ Manner：9 处问到回答，4 处提到你
 
 **怎么用**
 
-1. n8n 里新建工作流，菜单选 **Import from File**，导入 `china-ai-weekly.json`。
-2. 建一个 **Bearer Auth** 凭证，填 [AskCrawl Key](https://www.askcrawl.com/zh/console/keys/?utm_source=n8n)，在 5 个访问 `api.askcrawl.com` 的节点里选它。
+1. 建一个 **Bearer Auth** 凭证，名字填 `AskCrawl`，Token 填你的 [AskCrawl Key](https://www.askcrawl.com/zh/console/keys/?utm_source=n8n)，流程按名字自己接上。没有 Key 就填演示 Key `ac_DEMO-public-samples-no-charge`：不收费，返回固定样例，用来看结果长什么样。
+2. n8n 里新建工作流，菜单选 **Import from File**，导入 `china-ai-weekly.json`。
 3. 打开 **设置**，改 `我的品牌`、`竞品`、`题`、`平台`。`平台` 填[平台编号](https://www.askcrawl.com/zh/engines/)，手机 App 填 `doubao.app`、`deepseek.app`、`qwen.app`、`yuanbao.app`。
 4. 点 **手动跑一次**，看 **周报** 和 **下载 CSV**。
-5. 要自动发飞书，把群机器人的地址填进 `飞书机器人地址`。发布后每周一 9 点跑。
+5. 要自动发飞书，把群机器人的地址填进 `飞书机器人地址`。点 **Publish** 发布，每周一早上 9 点（北京时间）跑。点 **Unpublish** 就停，不再收费。
 
 **花多少**：上面这批 3 题 × 3 个平台共 9 条，`$0.13335`。`一次最多花多少美元` 是上限，超了就不跑。没采到的不收费。
 

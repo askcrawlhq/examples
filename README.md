@@ -24,7 +24,9 @@ The quickstart examples have no dependencies. The API itself is a hosted service
 | [`python/quickstart.py`](python/quickstart.py) | The same flow in Python, standard library only |
 | [`node/quickstart.mjs`](node/quickstart.mjs) | The same flow in Node.js 18+, no packages |
 | [`python/visibility.py`](python/visibility.py) | Brand mention and domain citation rates for finished jobs |
+| [`n8n/check-geo-report.md`](n8n/check-geo-report.md) | 服务商交来一份 GEO 报告，抽 10 题重问豆包和 DeepSeek，标出对不上的。Check an agency's GEO report by re-asking 10 random questions |
 | [`n8n/`](n8n/) | 每周问豆包、DeepSeek、千问：还推荐你吗，谁顶替了你，周报发到飞书。Also a simpler workflow: ask any platform every week, one row per answer |
+| [`dify/weekly-brand-report.md`](dify/weekly-brand-report.md) | 一批题 → 豆包和 DeepSeek → 一份能直接转发的品牌周报。A Dify workflow that turns a batch of questions into a weekly brand report in Chinese |
 | [`dify/`](dify/) | A Dify workflow to import: question and platform in, answer and sources out |
 | [`langchain/`](langchain/) | One question to several platforms at once with `ChatOpenAI` |
 | [`coze/`](coze/) | 扣子插件的 OpenAPI 文件。An OpenAPI file for a Coze plugin |

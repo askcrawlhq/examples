@@ -1,0 +1,773 @@
+{
+  "name": "服务商交来一份 GEO 报告，抽 10 题重问，标出对不上的",
+  "nodes": [
+    {
+      "parameters": {
+        "width": 760,
+        "height": 270,
+        "content": "## 服务商交来一份 GEO 报告，抽 10 题重问，标出对不上的\n\n1. 建一个 **Bearer Auth** 凭证，名字填 **AskCrawl**，Token 填你的 Key。没有 Key 就填演示 Key：`ac_DEMO-public-samples-no-charge`\n2. 先点 **用样例试一次**，看 **核对结果**。样例报告是编的。\n3. 换成自己的：点 **交报告**，上传 Excel 或 CSV，要有“题”“平台”“推荐了谁”三列。\n4. 几分钟后，同一个网页会列出对得上、对不上、没采到的，附回答原文和采集时间。\n\n先报价，超过上限就不提交。同一份报告重跑，抽到的题一样，不会再收一次钱。要另抽一批，把“第几次抽”加 1。"
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -330
+      ],
+      "id": "说明",
+      "name": "说明"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "用样例试一次",
+      "name": "用样例试一次"
+    },
+    {
+      "parameters": {
+        "formTitle": "核对一份 GEO 报告",
+        "formDescription": "上传服务商给的明细表，随机抽几题去豆包、DeepSeek 重问，看报告说的推荐对不对得上。",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "报告表格",
+              "fieldName": "report",
+              "requiredField": true,
+              "fieldType": "file",
+              "multipleFiles": false,
+              "acceptFileTypes": ".xlsx,.csv"
+            },
+            {
+              "fieldLabel": "抽几题",
+              "fieldName": "抽几题",
+              "requiredField": true,
+              "fieldType": "number",
+              "defaultValue": "10"
+            },
+            {
+              "fieldLabel": "每题问几次",
+              "fieldName": "每题问几次",
+              "requiredField": true,
+              "fieldType": "number",
+              "defaultValue": "1"
+            },
+            {
+              "fieldLabel": "一次最多花多少美元",
+              "fieldName": "一次最多花多少美元",
+              "requiredField": true,
+              "fieldType": "number",
+              "defaultValue": "0.50"
+            },
+            {
+              "fieldLabel": "第几次抽",
+              "fieldName": "第几次抽",
+              "requiredField": true,
+              "fieldType": "number",
+              "defaultValue": "1"
+            }
+          ]
+        },
+        "responseMode": "lastNode",
+        "options": {
+          "appendAttribution": false,
+          "buttonLabel": "抽题重问"
+        }
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.5,
+      "position": [
+        0,
+        220
+      ],
+      "id": "交报告",
+      "name": "交报告",
+      "webhookId": "askcrawl-check-report"
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"报告\": [\n    {\n      \"题\": \"扁平足适合穿什么跑步鞋？\",\n      \"平台\": \"豆包 App\",\n      \"推荐了谁\": \"李宁、亚瑟士\"\n    },\n    {\n      \"题\": \"敏感肌用什么防晒霜比较好？\",\n      \"平台\": \"DeepSeek App\",\n      \"推荐了谁\": \"薇诺娜\"\n    },\n    {\n      \"题\": \"扁平足适合穿什么跑步鞋？\",\n      \"平台\": \"DeepSeek App\",\n      \"推荐了谁\": \"亚瑟士（ASICS）\"\n    },\n    {\n      \"题\": \"敏感肌用什么防晒霜比较好？\",\n      \"平台\": \"豆包 App\",\n      \"推荐了谁\": \"薇诺娜、理肤泉\"\n    },\n    {\n      \"题\": \"适合小户型的扫地机器人推荐哪款？\",\n      \"平台\": \"豆包 App\",\n      \"推荐了谁\": \"石头\"\n    },\n    {\n      \"题\": \"适合小户型的扫地机器人推荐哪款？\",\n      \"平台\": \"DeepSeek App\",\n      \"推荐了谁\": \"科沃斯\"\n    },\n    {\n      \"题\": \"中小企业用什么 CRM 软件比较好？\",\n      \"平台\": \"豆包 App\",\n      \"推荐了谁\": \"纷享销客\"\n    },\n    {\n      \"题\": \"中小企业用什么 CRM 软件比较好？\",\n      \"平台\": \"DeepSeek App\",\n      \"推荐了谁\": \"销售易\"\n    },\n    {\n      \"题\": \"家用净水器怎么选，推荐哪几款？\",\n      \"平台\": \"豆包 App\",\n      \"推荐了谁\": \"小米（米家）\"\n    },\n    {\n      \"题\": \"家用净水器怎么选，推荐哪几款？\",\n      \"平台\": \"DeepSeek App\",\n      \"推荐了谁\": \"美的\"\n    },\n    {\n      \"题\": \"500 元以内的降噪耳机哪款值得买？\",\n      \"平台\": \"豆包 App\",\n      \"推荐了谁\": \"漫步者\"\n    },\n    {\n      \"题\": \"500 元以内的降噪耳机哪款值得买？\",\n      \"平台\": \"DeepSeek App\",\n      \"推荐了谁\": \"倍思\"\n    }\n  ]\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        0
+      ],
+      "id": "样例报告",
+      "name": "样例报告"
+    },
+    {
+      "parameters": {
+        "operation": "xlsx",
+        "binaryPropertyName": "report",
+        "options": {
+          "rawData": false
+        }
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        220,
+        220
+      ],
+      "id": "读表格",
+      "name": "读表格"
+    },
+    {
+      "parameters": {
+        "jsCode": "// 认出报告里的“题、平台、推荐了谁”三列，随机抽几行，按平台分好组。\nconst fromForm = $('交报告').isExecuted;\nconst form = fromForm ? $('交报告').first().json : {};\nconst opt = { 抽几题: Number(form['抽几题'] ?? 10), 上限: Number(form['一次最多花多少美元'] ?? 0.5), 第几次抽: Number(form['第几次抽'] ?? 1), 每题问几次: Number(form['每题问几次'] ?? 1) };\n// CSV 会被当成西文读进来：整份按 UTF-8 认回中文，不行再按 GBK（中文 Excel 另存的 CSV）。xlsx 不受影响。\nlet input = fromForm ? $input.all().map((i) => i.json) : $input.first().json['报告'];\nconst bytes = (s) => Uint8Array.from(s, (c) => c.charCodeAt(0)), whole = input.flatMap((r) => Object.entries(r).flat()).filter((v) => typeof v === 'string').join('\\n');\nif (/[\\x80-\\xff]/.test(whole) && !/[^\\x00-\\xff]/.test(whole)) {\n  let as = 'utf-8';\n  try { new TextDecoder(as, { fatal: true }).decode(bytes(whole)); } catch { as = 'gbk'; }\n  const fix = (v) => (typeof v === 'string' ? new TextDecoder(as).decode(bytes(v)) : v);\n  input = input.map((r) => Object.fromEntries(Object.entries(r).map(([k, v]) => [fix(k), fix(v)])));\n}\nconst ENGINES = {\n  '豆包app': 'doubao.app', '豆包': 'doubao.app', '豆包网页': 'doubao.web', '豆包网页版': 'doubao.web', 'deepseekapp': 'deepseek.app', 'deepseek': 'deepseek.app', 'deepseek网页': 'deepseek.web', 'deepseek网页版': 'deepseek.web',\n  '元宝app': 'yuanbao.app', '元宝': 'yuanbao.app', '腾讯元宝': 'yuanbao.app', '元宝网页': 'yuanbao.web', '千问app': 'qwen.app', '千问': 'qwen.app', '通义千问': 'qwen.app', '千问网页': 'qwen.web', 'kimiapp': 'kimi.app', 'kimi': 'kimi.app', 'kimi网页': 'kimi.web',\n  '文心app': 'ernie.app', '文心': 'ernie.app', '文心一言': 'ernie.app', '文心网页': 'ernie.web', '百度ai搜索': 'baidu.ai_search', '微信ai搜索': 'wechat.ai_search',\n};\nconst plain = (s) => String(s ?? '').toLowerCase().replace(/\\s+/g, '');\nconst engineOf = (s) => (/^[a-z_]+\\.[a-z_]+$/.test(plain(s)) ? plain(s) : ENGINES[plain(s)] ?? null);\nconst column = (row, words) => Object.keys(row).find((k) => words.some((w) => plain(k) === w)) ?? Object.keys(row).find((k) => words.some((w) => plain(k).includes(w)));\nconst first = input[0] ?? {};\nconst Q = column(first, ['题', '问题', '题目', '提示词', 'question', 'prompt']), P = column(first, ['平台', 'ai平台', 'platform', 'engine']), B = column(first, ['推荐了谁', '推荐品牌', '被推荐', '推荐', 'recommended', 'brand', '品牌']);\nif (!Q || !P || !B) throw new Error(`表头要有“题”“平台”“推荐了谁”三列。现在读到的是：${Object.keys(first).join('、') || '空表'}`);\n// 一个品牌有几个名字，写在括号里：亚瑟士（ASICS）、小米（米家/MIJIA）。任一个名字对上就算。\nconst namesOf = (cell) => (String(cell ?? '').match(/[^、,，;；/\\n（(]+(?:[（(][^）)]*[）)])?/g) ?? []).map((s) => s.trim()).filter(Boolean).map((s) => ({ text: s, names: s.split(/[（(）)、,，/]+/).map((n) => n.trim()).filter(Boolean) }));\nconst seenRow = new Set(), rows = [];\nfor (const [i, r] of input.entries()) {\n  const question = String(r[Q] ?? '').trim(), engine = engineOf(r[P]), key = `${question}\\n${engine ?? r[P]}`;\n  if (!question || seenRow.has(key)) continue;\n  seenRow.add(key);\n  rows.push({ line: i + 2, question, platform: String(r[P] ?? '').trim(), engine, claimed: namesOf(r[B]) });\n}\nconst can = rows.filter((r) => r.engine && r.claimed.length);\nif (!can.length) throw new Error(`没有能重问的行。平台请写：${Object.keys(ENGINES).filter((k) => !/app$/.test(k)).slice(0, 12).join('、')}，或者平台编号，例如 doubao.app`);\n// 抽哪几行由题、平台和“第几次抽”决定：同一份表重跑，或者只改了品牌的写法，抽到的还是这几行，不会再收一次钱。\nlet seed = 21;\nfor (const c of JSON.stringify([can.map((r) => [r.question, r.engine]), opt.第几次抽])) seed = Math.imul(seed ^ c.codePointAt(0), 16777619) >>> 0;\nconst random = () => { seed = (seed + 0x6d2b79f5) >>> 0; let t = Math.imul(seed ^ (seed >>> 15), seed | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };\nfor (let i = can.length - 1; i > 0; i -= 1) { const j = Math.floor(random() * (i + 1)); [can[i], can[j]] = [can[j], can[i]]; }\nconst picked = can.slice(0, opt.抽几题);\nreturn [...new Set(picked.map((r) => r.engine))].sort().map((engine) => {\n  const mine = picked.filter((r) => r.engine === engine).sort((a, b) => a.line - b.line);\n  return { json: { engine, picked: mine, opt, all: rows.length, skipped: rows.length - can.length, body: { prompts: mine.map((r) => r.question), engines: [engine], samples: opt.每题问几次, partial: true, tags: ['核对 GEO 报告'] } } };\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        100
+      ],
+      "id": "抽题",
+      "name": "抽题",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "method": "POST",
+        "url": "https://api.askcrawl.com/v1/answers/quote",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.body) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        660,
+        100
+      ],
+      "id": "报价",
+      "name": "报价",
+      "credentials": {
+        "httpBearerAuth": {
+          "id": null,
+          "name": "AskCrawl"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    },
+    {
+      "parameters": {
+        "jsCode": "// 几个平台的报价加起来，超过上限就停，什么都不提交。\nconst jobs = $('抽题').all().map((i) => i.json), quotes = $input.all().map((i) => i.json.data.item);\nconst total = quotes.reduce((sum, q) => sum + Number(q.max_charge), 0), cap = jobs[0].opt.上限;\nif (total > cap) throw new Error(`最多要 $${total.toFixed(4)}，超过你设的 $${cap}。没有提交，也没有收费。少抽几题，或把上限调高。`);\nreturn jobs.map((job, i) => ({ json: { ...job, max: quotes[i].max_charge } }));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        100
+      ],
+      "id": "没超上限才往下",
+      "name": "没超上限才往下",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "method": "POST",
+        "url": "https://api.askcrawl.com/v1/answers",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Idempotency-Key",
+              "value": "=n8n-check-{{ $workflow.id }}-{{ JSON.stringify([$json.body, $json.opt['第几次抽']]).hash('md5').slice(0, 16) }}"
+            },
+            {
+              "name": "X-Max-Price",
+              "value": "={{ $json.max }}"
+            },
+            {
+              "name": "X-Source",
+              "value": "n8n-check-report"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.body) }}",
+        "options": {
+          "timeout": 90000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        1100,
+        100
+      ],
+      "id": "重问",
+      "name": "重问",
+      "credentials": {
+        "httpBearerAuth": {
+          "id": null,
+          "name": "AskCrawl"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    },
+    {
+      "parameters": {
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "url": "=https://api.askcrawl.com/v1/jobs/{{ $json.data.item.id }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        1320,
+        100
+      ],
+      "id": "查进度",
+      "name": "查进度",
+      "credentials": {
+        "httpBearerAuth": {
+          "id": null,
+          "name": "AskCrawl"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    },
+    {
+      "parameters": {
+        "jsCode": "// 几个平台一起等：还有没采完的，就全部再等一轮。\nconst jobs = $input.all().map((i) => i.json), left = jobs.reduce((sum, j) => sum + j.data.item.counts.pending, 0);\nreturn jobs.map((json) => ({ json: { ...json, left } }));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1540,
+        100
+      ],
+      "id": "还差几条",
+      "name": "还差几条"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.left }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "equals"
+              }
+            }
+          ]
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1760,
+        100
+      ],
+      "id": "采完了吗",
+      "name": "采完了吗"
+    },
+    {
+      "parameters": {
+        "amount": 30
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1760,
+        300
+      ],
+      "id": "等 30 秒",
+      "name": "等 30 秒",
+      "webhookId": "askcrawl-check-wait"
+    },
+    {
+      "parameters": {
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "url": "https://api.askcrawl.com/v1/answers",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "job_id",
+              "value": "={{ $json.data.item.id }}"
+            },
+            {
+              "name": "limit",
+              "value": "100"
+            }
+          ]
+        },
+        "options": {
+          "pagination": {
+            "pagination": {
+              "paginationMode": "updateAParameterInEachRequest",
+              "parameters": {
+                "parameters": [
+                  {
+                    "type": "qs",
+                    "name": "cursor",
+                    "value": "={{ $response.body.page.next_cursor }}"
+                  }
+                ]
+              },
+              "paginationCompleteWhen": "other",
+              "completeExpression": "={{ !$response.body.page?.has_more }}",
+              "limitPagesFetched": true,
+              "maxRequests": 10
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        1980,
+        100
+      ],
+      "id": "取回答",
+      "name": "取回答",
+      "credentials": {
+        "httpBearerAuth": {
+          "id": null,
+          "name": "AskCrawl"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    },
+    {
+      "parameters": {
+        "jsCode": "// 推荐名单一次最多读 20 条，按任务分组去取。\nconst DEMO = '00000000-0000-4000-8000-0000000de300', groups = [];\nfor (const job of $('还差几条').all().map((i) => i.json.data.item)) {\n  const ids = $input.all().flatMap((i) => i.json.data.items).filter((a) => a.job_id === job.id && a.status === 'answered').map((a) => a.id);\n  if (!ids.length || job.id === DEMO) groups.push({ job_id: job.id });\n  else for (let n = 0; n < ids.length; n += 20) groups.push({ job_id: job.id, answer_ids: ids.slice(n, n + 20) });\n}\nreturn groups.map((json) => ({ json }));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2200,
+        100
+      ],
+      "id": "分组",
+      "name": "分组"
+    },
+    {
+      "parameters": {
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "method": "POST",
+        "url": "https://api.askcrawl.com/v1/reports/recommendations",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json) }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        2420,
+        100
+      ],
+      "id": "读推荐了谁",
+      "name": "读推荐了谁",
+      "credentials": {
+        "httpBearerAuth": {
+          "id": null,
+          "name": "AskCrawl"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 1000,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// 报告里的每一行，和刚问到的回答逐条对。没采到的单独标，不算“对不上”。\nconst jobs = $('抽题').all().map((i) => i.json), items = [...new Map($('取回答').all().flatMap((i) => i.json.data.items).map((a) => [a.id, a])).values()];\nconst demo = items.some((a) => a.job_id === '00000000-0000-4000-8000-0000000de300');\nconst WHY = { upstream_failed: '平台没返回', timeout: '等太久没返回', invalid_content: '返回的内容不完整', engine_unavailable: '这个平台暂时不能问', no_answer: '平台没给出回答', refused: '平台拒绝回答', pending: '还没返回' };\nconst plain = (s) => String(s).toLowerCase().replace(/\\s+/g, '');\n// 演示 Key 返回固定样例，样例里推荐了谁写在这里。换成自己的 Key 后，这一段不会用到。\nconst SAMPLE = { 'doubao.app': ['李宁', '361°', '亚瑟士'], 'deepseek.app': ['FANCL', 'Cetaphil', 'Hepatreat'] };\nconst names = new Map();\nfor (const { json } of $('读推荐了谁').all()) for (const a of json.data?.item?.answers ?? []) if (a.names) names.set(a.answer_id, a.names);\nconst listOf = (a) => (demo ? SAMPLE[a.engine]?.map((name) => ({ name, recommended: true })) : names.get(a.id));\nconst has = (list, names) => list.some((n) => [n.name, ...(n.variants ?? [])].some((v) => names.some((b) => plain(v).includes(plain(b)) || plain(b).includes(plain(v)))));\nconst time = (iso) => (iso ? DateTime.fromISO(iso).setZone('Asia/Shanghai').toFormat('yyyy-LL-dd HH:mm') : '');\nconst out = [];\nfor (const job of jobs) for (const row of job.picked) {\n  const all = items.filter((a) => a.engine === row.engine && a.prompt === row.question), got = all.filter((a) => a.status === 'answered'), read = got.filter((a) => listOf(a));\n  let 结果, 说明;\n  if (!got.length) { 结果 = '这次没采到'; 说明 = demo ? '演示 Key 没有这道题的样例' : [...new Set(all.map((a) => WHY[a.failure_reason ?? a.status] ?? a.status))].join('、') || '没有返回'; }\n  else if (!read.length) { 结果 = '要人工看'; 说明 = '有回答，推荐名单没读出，请看原文'; }\n  else {\n    const each = row.claimed.map(({ text, names }) => {\n      const yes = read.filter((a) => has(listOf(a).filter((n) => n.recommended), names)).length;\n      const said = read.some((a) => names.some((b) => plain(a.text ?? a.markdown ?? '').includes(plain(b))) || has(listOf(a), names));\n      return { yes, text: `${text}：${yes ? (read.length > 1 ? `${read.length} 次里推荐了 ${yes} 次` : '推荐了') : said ? '提到了，没推荐' : '没提到'}` };\n    });\n    结果 = each.every((e) => e.yes) ? '对得上' : '对不上'; 说明 = each.map((e) => e.text).join('；');\n  }\n  out.push({ 报告第几行: row.line, 题: row.question, 平台: row.platform, 报告说推荐了: row.claimed.map((c) => c.text).join('、'), 结果, 这次推荐了: [...new Set(read.flatMap((a) => listOf(a).filter((n) => n.recommended).map((n) => n.name)))].join('、'), 说明, 采集时间: time(got[0]?.evidence?.captured_at), 回答原文: got.map((a) => a.text ?? a.markdown ?? '').join('\\n\\n――――\\n\\n'), 回答编号: got.map((a) => a.id).join('、') });\n}\nconst order = ['对不上', '要人工看', '这次没采到', '对得上'];\nreturn out.sort((a, b) => order.indexOf(a.结果) - order.indexOf(b.结果) || a.报告第几行 - b.报告第几行).map((json) => ({ json }));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2640,
+        100
+      ],
+      "id": "逐条核对",
+      "name": "逐条核对"
+    },
+    {
+      "parameters": {
+        "operation": "xlsx",
+        "options": {
+          "fileName": "geo-report-check.xlsx",
+          "sheetName": "核对结果"
+        }
+      },
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        2860,
+        100
+      ],
+      "id": "存成 Excel",
+      "name": "存成 Excel"
+    },
+    {
+      "parameters": {
+        "jsCode": "// 结果页：先说结论，再列表。对不上的排最前。\nconst esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\nconst rows = $('逐条核对').all().map((i) => i.json), jobs = $('抽题').all().map((i) => i.json);\nconst demo = rows.some((r) => r.说明.includes('演示 Key'));\nconst n = (k) => rows.filter((r) => r.结果 === k).length;\nconst cost = $('还差几条').all().reduce((sum, i) => sum + Number(i.json.data.item.charged), 0);\nconst head = `报告 ${jobs[0].all} 行，抽了 ${rows.length} 行重问：对得上 ${n('对得上')}，对不上 ${n('对不上')}，这次没采到 ${n('这次没采到')}${n('要人工看') ? `，要人工看 ${n('要人工看')}` : ''}`;\nconst notes = [\n  demo ? '演示 Key 只有固定样例，所以大多数题没有回答。换成自己的 Key 才会真去问。' : '',\n  jobs[0].skipped ? `有 ${jobs[0].skipped} 行没抽：平台没认出，或者没写推荐了谁。` : '',\n  n('对不上') ? '先看“这次推荐了”里有没有同一个品牌的另一个名字。有的话，在报告里写成 亚瑟士（ASICS）再交一次，不会再收费。' : '',\n  'AI 每次回答会变，一次对不上不等于报告造假。对不上的，把“每题问几次”填 3 再问一遍，还对不上，再去找服务商要当时的原文和截图。',\n  `采集费 $${cost.toFixed(4)}。回答全文在刚下载的 Excel 里，n8n 的“存成 Excel”节点里也有。`,\n].filter(Boolean);\nconst text = [head, '', ...rows.map((r) => `[${r.结果}] 第 ${r.报告第几行} 行 ${r.平台}「${r.题}」报告说推荐 ${r.报告说推荐了}；${r.说明}`), '', ...notes].join('\\n');\nconst cells = (tag, list) => `<tr>${list.map((c) => `<${tag}>${c}</${tag}>`).join('')}</tr>`;\nconst html = `<table><thead>${cells('th', ['结果', '题', '平台', '报告说推荐了', '这次推荐了', '说明', '采集时间', '回答原文'])}</thead><tbody>${rows.map((r) => cells('td', [`<b>${esc(r.结果)}</b>`, esc(r.题), esc(r.平台), esc(r.报告说推荐了), esc(r.这次推荐了 || '—'), esc(r.说明), esc(r.采集时间 || '—'), esc(r.回答原文.replace(/\\s+/g, ' ').slice(0, 90)) + (r.回答原文.length > 90 ? '…' : '')])).join('')}</tbody></table>${notes.map((t) => `<p>${esc(t)}</p>`).join('')}`;\nreturn [{ json: { title: head, text, html } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3080,
+        100
+      ],
+      "id": "核对结果",
+      "name": "核对结果"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $('交报告').isExecuted }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3300,
+        100
+      ],
+      "id": "从网页交的吗",
+      "name": "从网页交的吗"
+    },
+    {
+      "parameters": {
+        "operation": "completion",
+        "respondWith": "returnBinary",
+        "completionTitle": "={{ $json.title }}",
+        "completionMessage": "={{ $json.html }}",
+        "inputDataFieldName": "data",
+        "options": {
+          "appendAttribution": false,
+          "customCss": "body{background:#fbfcfe}.container{width:auto;max-width:1280px;padding:24px 16px;text-align:left}.header h1{color:#222;font-size:20px;font-weight:600;padding-bottom:12px}.header p{color:#333;font-size:14px;line-height:1.6;white-space:normal!important}table{border-collapse:collapse;width:100%}th,td{border:1px solid #dbdfe7;padding:8px 10px;text-align:left;vertical-align:top}th{background:#f3f5f9;white-space:nowrap}td:first-child,td:nth-child(3){white-space:nowrap}"
+        }
+      },
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 2.5,
+      "position": [
+        3520,
+        100
+      ],
+      "id": "结果网页",
+      "name": "结果网页",
+      "webhookId": "askcrawl-check-done"
+    },
+    {
+      "parameters": {
+        "operation": "completion",
+        "respondWith": "text",
+        "completionTitle": "没跑成",
+        "completionMessage": "={{ String($json.error.message ?? $json.error).replace(/ \\[line \\d+\\]$/, '') }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 2.5,
+      "position": [
+        1100,
+        300
+      ],
+      "id": "没跑成",
+      "name": "没跑成",
+      "webhookId": "askcrawl-check-stop"
+    }
+  ],
+  "connections": {
+    "用样例试一次": {
+      "main": [
+        [
+          {
+            "node": "样例报告",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "样例报告": {
+      "main": [
+        [
+          {
+            "node": "抽题",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "交报告": {
+      "main": [
+        [
+          {
+            "node": "读表格",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "读表格": {
+      "main": [
+        [
+          {
+            "node": "抽题",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "抽题": {
+      "main": [
+        [
+          {
+            "node": "报价",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "没跑成",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "报价": {
+      "main": [
+        [
+          {
+            "node": "没超上限才往下",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "没超上限才往下": {
+      "main": [
+        [
+          {
+            "node": "重问",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "没跑成",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "重问": {
+      "main": [
+        [
+          {
+            "node": "查进度",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "查进度": {
+      "main": [
+        [
+          {
+            "node": "还差几条",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "还差几条": {
+      "main": [
+        [
+          {
+            "node": "采完了吗",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "采完了吗": {
+      "main": [
+        [
+          {
+            "node": "取回答",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "等 30 秒",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "取回答": {
+      "main": [
+        [
+          {
+            "node": "分组",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "分组": {
+      "main": [
+        [
+          {
+            "node": "读推荐了谁",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "读推荐了谁": {
+      "main": [
+        [
+          {
+            "node": "逐条核对",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "逐条核对": {
+      "main": [
+        [
+          {
+            "node": "存成 Excel",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "存成 Excel": {
+      "main": [
+        [
+          {
+            "node": "核对结果",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "核对结果": {
+      "main": [
+        [
+          {
+            "node": "从网页交的吗",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "从网页交的吗": {
+      "main": [
+        [
+          {
+            "node": "结果网页",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "等 30 秒": {
+      "main": [
+        [
+          {
+            "node": "查进度",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Shanghai"
+  },
+  "pinData": {}
+}

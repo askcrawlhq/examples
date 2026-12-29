@@ -1,0 +1,1073 @@
+app:
+  description: 把客户会问的题拿去问豆包和 DeepSeek 的手机 App，写成一份能直接转发的中文周报：推荐了谁、有没有你、参考了哪些网站。按条收费，先报价。
+  icon: 📋
+  icon_background: "#E4E9FF"
+  mode: workflow
+  name: 一批题 → 豆包和 DeepSeek → 一份品牌周报
+  use_icon_as_answer_icon: false
+dependencies: []
+kind: app
+version: 0.7.0
+workflow:
+  conversation_variables: []
+  environment_variables:
+    - description: 换成自己的 Key：https://www.askcrawl.com/zh/console/keys/?utm_source=dify 。现在填的是公开的演示 Key，只返回固定样例，不收费。
+      id: 0b9d6d0e-6f0a-4c39-9a52-7a3f7c1d2e10
+      name: ASKCRAWL_API_KEY
+      selector:
+        - env
+        - ASKCRAWL_API_KEY
+      value: ac_DEMO-public-samples-no-charge
+      value_type: secret
+  features:
+    file_upload:
+      enabled: false
+    opening_statement: ""
+    retriever_resource:
+      enabled: false
+    sensitive_word_avoidance:
+      enabled: false
+    speech_to_text:
+      enabled: false
+    suggested_questions: []
+    suggested_questions_after_answer:
+      enabled: false
+    text_to_speech:
+      enabled: false
+      language: ""
+      voice: ""
+  graph:
+    edges:
+      - id: start-source-prep-target
+        source: start
+        sourceHandle: source
+        target: prep
+        targetHandle: target
+        type: custom
+        zIndex: 0
+        data:
+          sourceType: start
+          targetType: code
+          isInIteration: false
+          isInLoop: false
+      - id: prep-source-quote-target
+        source: prep
+        sourceHandle: source
+        target: quote
+        targetHandle: target
+        type: custom
+        zIndex: 0
+        data:
+          sourceType: code
+          targetType: http-request
+          isInIteration: false
+          isInLoop: false
+      - id: quote-source-cap-target
+        source: quote
+        sourceHandle: source
+        target: cap
+        targetHandle: target
+        type: custom
+        zIndex: 0
+        data:
+          sourceType: http-request
+          targetType: code
+          isInIteration: false
+          isInLoop: false
+      - id: cap-source-ok-target
+        source: cap
+        sourceHandle: source
+        target: ok
+        targetHandle: target
+        type: custom
+        zIndex: 0
+        data:
+          sourceType: code
+          targetType: if-else
+          isInIteration: false
+          isInLoop: false
+      - id: ok-true-wait_loop-target
+        source: ok
+        sourceHandle: "true"
+        target: wait_loop
+        targetHandle: target
+        type: custom
+        zIndex: 0
+        data:
+          sourceType: if-else
+          targetType: loop
+          isInIteration: false
+          isInLoop: false
+      - id: ok-false-stop-target
+        source: ok
+        sourceHandle: "false"
+        target: stop
+        targetHandle: target
+        type: custom
+        zIndex: 0
+        data:
+          sourceType: if-else
+          targetType: end
+          isInIteration: false
+          isInLoop: false
+      - id: wait_loopstart-source-ask-target
+        source: wait_loopstart
+        sourceHandle: source
+        target: ask
+        targetHandle: target
+        type: custom
+        zIndex: 1002
+        data:
+          sourceType: loop-start
+          targetType: http-request
+          isInIteration: false
+          isInLoop: true
+          loop_id: wait_loop
+      - id: ask-source-left-target
+        source: ask
+        sourceHandle: source
+        target: left
+        targetHandle: target
+        type: custom
+        zIndex: 1002
+        data:
+          sourceType: http-request
+          targetType: code
+          isInIteration: false
+          isInLoop: true
+          loop_id: wait_loop
+      - id: left-source-keep-target
+        source: left
+        sourceHandle: source
+        target: keep
+        targetHandle: target
+        type: custom
+        zIndex: 1002
+        data:
+          sourceType: code
+          targetType: assigner
+          isInIteration: false
+          isInLoop: true
+          loop_id: wait_loop
+      - id: wait_loop-source-pages-target
+        source: wait_loop
+        sourceHandle: source
+        target: pages
+        targetHandle: target
+        type: custom
+        zIndex: 0
+        data:
+          sourceType: loop
+          targetType: code
+          isInIteration: false
+          isInLoop: false
+      - id: pages-source-answers-target
+        source: pages
+        sourceHandle: source
+        target: answers
+        targetHandle: target
+        type: custom
+        zIndex: 0
+        data:
+          sourceType: code
+          targetType: http-request
+          isInIteration: false
+          isInLoop: false
+      - id: answers-source-ids-target
+        source: answers
+        sourceHandle: source
+        target: ids
+        targetHandle: target
+        type: custom
+        zIndex: 0
+        data:
+          sourceType: http-request
+          targetType: code
+          isInIteration: false
+          isInLoop: false
+      - id: ids-source-names-target
+        source: ids
+        sourceHandle: source
+        target: names
+        targetHandle: target
+        type: custom
+        zIndex: 0
+        data:
+          sourceType: code
+          targetType: http-request
+          isInIteration: false
+          isInLoop: false
+      - id: names-source-report-target
+        source: names
+        sourceHandle: source
+        target: report
+        targetHandle: target
+        type: custom
+        zIndex: 0
+        data:
+          sourceType: http-request
+          targetType: code
+          isInIteration: false
+          isInLoop: false
+      - id: report-source-end-target
+        source: report
+        sourceHandle: source
+        target: end
+        targetHandle: target
+        type: custom
+        zIndex: 0
+        data:
+          sourceType: code
+          targetType: end
+          isInIteration: false
+          isInLoop: false
+    nodes:
+      - id: start
+        type: custom
+        position:
+          x: 30
+          y: 280
+        positionAbsolute:
+          x: 30
+          y: 280
+        width: 244
+        height: 90
+        sourcePosition: right
+        targetPosition: left
+        selected: false
+        data:
+          desc: ""
+          selected: false
+          title: 填这里
+          type: start
+          variables:
+            - variable: brand
+              label: 我的品牌
+              type: text-input
+              required: true
+              max_length: 60
+              options: []
+              default: Manner
+            - variable: aliases
+              label: 别的叫法，用顿号隔开
+              type: text-input
+              required: false
+              max_length: 200
+              options: []
+              default: Manner Coffee
+            - variable: questions
+              label: 客户会问的题，一行一道
+              type: paragraph
+              required: true
+              max_length: 4000
+              options: []
+              default: |-
+                上班路上顺手买咖啡，哪个牌子性价比高？
+                不爱喝苦的，连锁咖啡点哪家的拿铁？
+                公司团建要订三十杯咖啡，订哪家合适？
+            - variable: samples
+              label: 每题问几次
+              type: number
+              required: true
+              max_length: 2
+              options: []
+              default: "1"
+            - variable: max_price
+              label: 一次最多花多少美元
+              type: text-input
+              required: true
+              max_length: 10
+              options: []
+              default: "0.30"
+            - variable: run
+              label: 这周第几次跑，想重新问就加 1
+              type: number
+              required: true
+              max_length: 3
+              options: []
+              default: "1"
+      - id: prep
+        type: custom
+        position:
+          x: 334
+          y: 280
+        positionAbsolute:
+          x: 334
+          y: 280
+        width: 244
+        height: 90
+        sourcePosition: right
+        targetPosition: left
+        selected: false
+        data:
+          desc: ""
+          selected: false
+          title: 备好这批题
+          type: code
+          code_language: python3
+          code: |
+            import hashlib
+            import json
+            from datetime import datetime, timedelta, timezone
+
+            ENGINES = ["doubao.app", "deepseek.app"]
+
+
+            def main(brand: str, aliases: str, questions: str, samples: float, run: float) -> dict:
+                asks = list(dict.fromkeys(line.strip() for line in questions.splitlines() if line.strip()))
+                samples, run = int(samples or 1), int(run or 1)
+                total = len(asks) * len(ENGINES) * samples
+                if not asks:
+                    raise ValueError("请至少填一道题，一行一道")
+                if samples < 1 or total > 20:
+                    raise ValueError(f"一次最多 20 条回答，现在是 {total} 条。少填几道题，或把“每题问几次”改小，分几次跑")
+                names = [n.strip() for n in (aliases or "").replace("，", ",").replace("、", ",").split(",") if n.strip()]
+                mine = {"brand": brand.strip(), **({"aliases": names} if names else {})}
+                body = {"prompts": asks, "engines": ENGINES, "samples": samples, "brands": [mine], "partial": True, "tags": ["Dify 品牌周报"]}
+                # 同一周、同样的内容用同一个编号：重跑拿回同一批回答，不会再收一次钱。
+                year, week, _ = datetime.now(timezone(timedelta(hours=8))).isocalendar()
+                digest = hashlib.sha256(json.dumps([body, run], ensure_ascii=False).encode()).hexdigest()[:20]
+                return {
+                    "quote_body": json.dumps(body, ensure_ascii=False),
+                    "ask_body": json.dumps({**body, "wait": 50}, ensure_ascii=False),
+                    "same_run": f"dify-weekly-{year}w{week:02d}-{digest}",
+                }
+          variables:
+            - variable: brand
+              value_selector:
+                - start
+                - brand
+              value_type: string
+            - variable: aliases
+              value_selector:
+                - start
+                - aliases
+              value_type: string
+            - variable: questions
+              value_selector:
+                - start
+                - questions
+              value_type: string
+            - variable: samples
+              value_selector:
+                - start
+                - samples
+              value_type: number
+            - variable: run
+              value_selector:
+                - start
+                - run
+              value_type: number
+          outputs:
+            quote_body:
+              type: string
+              children: null
+            ask_body:
+              type: string
+              children: null
+            same_run:
+              type: string
+              children: null
+      - id: quote
+        type: custom
+        position:
+          x: 638
+          y: 280
+        positionAbsolute:
+          x: 638
+          y: 280
+        width: 244
+        height: 90
+        sourcePosition: right
+        targetPosition: left
+        selected: false
+        data:
+          desc: ""
+          selected: false
+          title: 报价
+          type: http-request
+          method: post
+          url: https://api.askcrawl.com/v1/answers/quote
+          authorization:
+            type: api-key
+            config:
+              type: bearer
+              api_key: "{{#env.ASKCRAWL_API_KEY#}}"
+              header: ""
+          headers: ""
+          params: ""
+          body:
+            type: json
+            data:
+              - id: key-value-1
+                key: ""
+                type: text
+                value: "{{#prep.quote_body#}}"
+          variables: []
+          ssl_verify: true
+          timeout:
+            max_connect_timeout: 10
+            max_read_timeout: 120
+            max_write_timeout: 30
+          retry_config:
+            retry_enabled: false
+            max_retries: 3
+            retry_interval: 1000
+      - id: cap
+        type: custom
+        position:
+          x: 942
+          y: 280
+        positionAbsolute:
+          x: 942
+          y: 280
+        width: 244
+        height: 90
+        sourcePosition: right
+        targetPosition: left
+        selected: false
+        data:
+          desc: ""
+          selected: false
+          title: 核上限
+          type: code
+          code_language: python3
+          code: |
+            import json
+
+
+            def main(body: str, max_price: str) -> dict:
+                reply = json.loads(body)
+                if reply.get("code") != "ok":
+                    raise ValueError(reply.get("message_zh") or "报价失败")
+                most, cap = float(reply["data"]["item"]["max_charge"]), float(max_price)
+                if most > cap:
+                    return {"go": 0, "cap": max_price.strip(), "message": f"没有提交，也没有收费：这一批最多要 ${most:.4f}，超过你设的 ${cap:.2f}。少填几道题，或把上限调高。"}
+                return {"go": 1, "cap": max_price.strip(), "message": ""}
+          variables:
+            - variable: body
+              value_selector:
+                - quote
+                - body
+              value_type: string
+            - variable: max_price
+              value_selector:
+                - start
+                - max_price
+              value_type: string
+          outputs:
+            go:
+              type: number
+              children: null
+            cap:
+              type: string
+              children: null
+            message:
+              type: string
+              children: null
+      - id: ok
+        type: custom
+        position:
+          x: 1246
+          y: 280
+        positionAbsolute:
+          x: 1246
+          y: 280
+        width: 244
+        height: 90
+        sourcePosition: right
+        targetPosition: left
+        selected: false
+        data:
+          desc: ""
+          selected: false
+          title: 没超上限吗
+          type: if-else
+          cases:
+            - case_id: "true"
+              id: "true"
+              logical_operator: and
+              conditions:
+                - id: c1
+                  comparison_operator: '='
+                  value: "1"
+                  varType: number
+                  variable_selector:
+                    - cap
+                    - go
+      - id: stop
+        type: custom
+        position:
+          x: 1550
+          y: 620
+        positionAbsolute:
+          x: 1550
+          y: 620
+        width: 244
+        height: 90
+        sourcePosition: right
+        targetPosition: left
+        selected: false
+        data:
+          desc: ""
+          selected: false
+          title: 超了，不提交
+          type: end
+          outputs:
+            - variable: report
+              value_selector:
+                - cap
+                - message
+              value_type: string
+      - id: wait_loop
+        type: custom
+        position:
+          x: 1550
+          y: 280
+        positionAbsolute:
+          x: 1550
+          y: 280
+        width: 1130
+        height: 230
+        zIndex: 1
+        sourcePosition: right
+        targetPosition: left
+        selected: false
+        data:
+          title: 去问，等到采完
+          desc: ""
+          type: loop
+          selected: false
+          width: 1130
+          height: 230
+          loop_count: 30
+          logical_operator: and
+          start_node_id: wait_loopstart
+          break_conditions:
+            - id: b1
+              comparison_operator: '='
+              value: "0"
+              varType: number
+              variable_selector:
+                - wait_loop
+                - pending
+          loop_variables:
+            - id: v1
+              label: pending
+              value: "1"
+              value_type: constant
+              var_type: number
+            - id: v2
+              label: job_id
+              value: ""
+              value_type: constant
+              var_type: string
+            - id: v3
+              label: charged
+              value: ""
+              value_type: constant
+              var_type: string
+      - id: wait_loopstart
+        type: custom-loop-start
+        parentId: wait_loop
+        draggable: false
+        selectable: false
+        width: 44
+        height: 48
+        zIndex: 1002
+        position:
+          x: 60
+          y: 90
+        positionAbsolute:
+          x: 1610
+          y: 370
+        sourcePosition: right
+        targetPosition: left
+        data:
+          title: ""
+          desc: ""
+          type: loop-start
+          isInLoop: true
+          selected: false
+      - id: ask
+        type: custom
+        position:
+          x: 160
+          y: 68
+        positionAbsolute:
+          x: 1710
+          y: 348
+        width: 244
+        height: 90
+        sourcePosition: right
+        targetPosition: left
+        selected: false
+        data:
+          desc: ""
+          selected: false
+          title: 问豆包和 DeepSeek 的 App
+          type: http-request
+          method: post
+          url: https://api.askcrawl.com/v1/answers
+          authorization:
+            type: api-key
+            config:
+              type: bearer
+              api_key: "{{#env.ASKCRAWL_API_KEY#}}"
+              header: ""
+          headers: |-
+            Idempotency-Key:{{#prep.same_run#}}
+            X-Max-Price:{{#cap.cap#}}
+            X-Source:dify-weekly-report
+          params: ""
+          body:
+            type: json
+            data:
+              - id: key-value-1
+                key: ""
+                type: text
+                value: "{{#prep.ask_body#}}"
+          variables: []
+          ssl_verify: true
+          timeout:
+            max_connect_timeout: 10
+            max_read_timeout: 120
+            max_write_timeout: 30
+          retry_config:
+            retry_enabled: false
+            max_retries: 3
+            retry_interval: 1000
+          isInIteration: false
+          isInLoop: true
+          loop_id: wait_loop
+        parentId: wait_loop
+        zIndex: 1002
+      - id: left
+        type: custom
+        position:
+          x: 480
+          y: 68
+        positionAbsolute:
+          x: 2030
+          y: 348
+        width: 244
+        height: 90
+        sourcePosition: right
+        targetPosition: left
+        selected: false
+        data:
+          desc: ""
+          selected: false
+          title: 还差几条
+          type: code
+          code_language: python3
+          code: |
+            import json
+
+
+            def main(body: str) -> dict:
+                reply = json.loads(body)
+                if reply.get("code") != "ok":
+                    raise ValueError(reply.get("message_zh") or "提交失败")
+                job = reply["data"]["item"]
+                return {"pending": job["counts"]["pending"], "job_id": job["id"], "charged": job["charged"]}
+          variables:
+            - variable: body
+              value_selector:
+                - ask
+                - body
+              value_type: string
+          outputs:
+            pending:
+              type: number
+              children: null
+            job_id:
+              type: string
+              children: null
+            charged:
+              type: string
+              children: null
+          isInIteration: false
+          isInLoop: true
+          loop_id: wait_loop
+        parentId: wait_loop
+        zIndex: 1002
+      - id: keep
+        type: custom
+        position:
+          x: 800
+          y: 68
+        positionAbsolute:
+          x: 2350
+          y: 348
+        width: 244
+        height: 90
+        sourcePosition: right
+        targetPosition: left
+        selected: false
+        data:
+          desc: ""
+          selected: false
+          title: 记下来
+          type: assigner
+          version: "2"
+          items:
+            - variable_selector:
+                - wait_loop
+                - pending
+              input_type: variable
+              operation: over-write
+              value:
+                - left
+                - pending
+              write_mode: over-write
+            - variable_selector:
+                - wait_loop
+                - job_id
+              input_type: variable
+              operation: over-write
+              value:
+                - left
+                - job_id
+              write_mode: over-write
+            - variable_selector:
+                - wait_loop
+                - charged
+              input_type: variable
+              operation: over-write
+              value:
+                - left
+                - charged
+              write_mode: over-write
+          isInIteration: false
+          isInLoop: true
+          loop_id: wait_loop
+        parentId: wait_loop
+        zIndex: 1002
+      - id: pages
+        type: custom
+        position:
+          x: 2740
+          y: 280
+        positionAbsolute:
+          x: 2740
+          y: 280
+        width: 244
+        height: 90
+        sourcePosition: right
+        targetPosition: left
+        selected: false
+        data:
+          desc: ""
+          selected: false
+          title: 取哪些回答
+          type: code
+          code_language: python3
+          code: |
+            DEMO = "00000000-0000-4000-8000-0000000de300"
+
+
+            def main(job_id: str) -> dict:
+                # 演示 Key 的样例里各个平台都有，只取豆包 App 和 DeepSeek App 那一段。
+                return {"query": f"job_id={job_id}&" + ("cursor=cDM2&limit=4" if job_id == DEMO else "limit=20")}
+          variables:
+            - variable: job_id
+              value_selector:
+                - wait_loop
+                - job_id
+              value_type: string
+          outputs:
+            query:
+              type: string
+              children: null
+      - id: answers
+        type: custom
+        position:
+          x: 3044
+          y: 280
+        positionAbsolute:
+          x: 3044
+          y: 280
+        width: 244
+        height: 90
+        sourcePosition: right
+        targetPosition: left
+        selected: false
+        data:
+          desc: ""
+          selected: false
+          title: 取回答
+          type: http-request
+          method: get
+          url: https://api.askcrawl.com/v1/answers?{{#pages.query#}}
+          authorization:
+            type: api-key
+            config:
+              type: bearer
+              api_key: "{{#env.ASKCRAWL_API_KEY#}}"
+              header: ""
+          headers: ""
+          params: ""
+          body:
+            type: none
+            data: []
+          variables: []
+          ssl_verify: true
+          timeout:
+            max_connect_timeout: 10
+            max_read_timeout: 120
+            max_write_timeout: 30
+          retry_config:
+            retry_enabled: false
+            max_retries: 3
+            retry_interval: 1000
+      - id: ids
+        type: custom
+        position:
+          x: 3348
+          y: 280
+        positionAbsolute:
+          x: 3348
+          y: 280
+        width: 244
+        height: 90
+        sourcePosition: right
+        targetPosition: left
+        selected: false
+        data:
+          desc: ""
+          selected: false
+          title: 挑出有回答的
+          type: code
+          code_language: python3
+          code: |
+            import json
+
+
+            def main(body: str, job_id: str) -> dict:
+                reply = json.loads(body)
+                if reply.get("code") != "ok":
+                    raise ValueError(reply.get("message_zh") or "没取到回答")
+                ids = [a["id"] for a in reply["data"]["items"] if a["status"] == "answered"]
+                return {"body": json.dumps({"job_id": job_id, **({"answer_ids": ids} if ids else {})})}
+          variables:
+            - variable: body
+              value_selector:
+                - answers
+                - body
+              value_type: string
+            - variable: job_id
+              value_selector:
+                - wait_loop
+                - job_id
+              value_type: string
+          outputs:
+            body:
+              type: string
+              children: null
+      - id: names
+        type: custom
+        position:
+          x: 3652
+          y: 280
+        positionAbsolute:
+          x: 3652
+          y: 280
+        width: 244
+        height: 90
+        sourcePosition: right
+        targetPosition: left
+        selected: false
+        data:
+          desc: ""
+          selected: false
+          title: 读推荐了谁
+          type: http-request
+          method: post
+          url: https://api.askcrawl.com/v1/reports/recommendations
+          authorization:
+            type: api-key
+            config:
+              type: bearer
+              api_key: "{{#env.ASKCRAWL_API_KEY#}}"
+              header: ""
+          headers: ""
+          params: ""
+          body:
+            type: json
+            data:
+              - id: key-value-1
+                key: ""
+                type: text
+                value: "{{#ids.body#}}"
+          variables: []
+          ssl_verify: true
+          timeout:
+            max_connect_timeout: 10
+            max_read_timeout: 120
+            max_write_timeout: 30
+          retry_config:
+            retry_enabled: false
+            max_retries: 3
+            retry_interval: 1000
+      - id: report
+        type: custom
+        position:
+          x: 3956
+          y: 280
+        positionAbsolute:
+          x: 3956
+          y: 280
+        width: 244
+        height: 90
+        sourcePosition: right
+        targetPosition: left
+        selected: false
+        data:
+          desc: ""
+          selected: false
+          title: 写周报
+          type: code
+          code_language: python3
+          code: |
+            import json
+            from collections import Counter
+            from datetime import datetime, timedelta, timezone
+
+            NAMES = {"doubao.app": "豆包 App", "deepseek.app": "DeepSeek App"}
+            WHY = {"upstream_failed": "平台没返回", "timeout": "等太久没返回", "invalid_content": "返回的内容不完整", "engine_unavailable": "这个平台暂时不能问", "no_answer": "平台没给出回答", "refused": "平台拒绝回答", "pending": "还没返回"}
+            # 演示 Key 返回固定样例，样例里推荐了谁写在这里。换成自己的 Key 后，这一段不会用到。
+            DEMO = "00000000-0000-4000-8000-0000000de300"
+            SAMPLE = {"doubao.app": ["李宁", "361°", "亚瑟士"], "deepseek.app": ["FANCL", "Cetaphil", "Hepatreat"]}
+
+
+            def plain(text):
+                return "".join(str(text or "").lower().split())
+
+
+            def main(answers: str, names: str, job_id: str, brand: str, aliases: str, charged: str) -> dict:
+                demo = job_id == DEMO
+                items = [a for a in json.loads(answers)["data"]["items"] if a["engine"] in NAMES]
+                mine = [plain(n) for n in [brand, *(aliases or "").replace("，", ",").replace("、", ",").split(",")] if plain(n)]
+                read = {a["answer_id"]: a["names"] for a in ((json.loads(names).get("data") or {}).get("item") or {}).get("answers", []) if a.get("names") is not None}
+
+                def is_me(name):
+                    return any(m in plain(v) for v in [name["name"], *(name.get("variants") or [])] for m in mine)
+
+                rows, missing, unread, sites, times = [], [], [], Counter(), []
+                for a in items:
+                    where = f"{NAMES[a['engine']]}「{a['prompt']}」"
+                    if a["status"] != "answered":
+                        missing.append(f"- {where}{WHY.get(a.get('failure_reason') or a['status'], '没返回')}")
+                        continue
+                    times.append((a.get("evidence") or {}).get("captured_at"))
+                    sites.update({c["domain"] for c in a.get("citations") or [] if c.get("cited") is not False and c.get("domain")})
+                    found = [{"name": n, "recommended": True} for n in SAMPLE[a["engine"]]] if demo else read.get(a["id"])
+                    if found is None:
+                        unread.append(f"- {where}")
+                        continue
+                    picks = [n for n in found if n["recommended"]]
+                    others = list(dict.fromkeys(n["name"] for n in picks if not is_me(n)))
+                    text = plain(a.get("text") or a.get("markdown"))
+                    state = "推荐了你" if any(is_me(n) for n in picks) else "提到了，没推荐" if any(is_me(n) for n in found) or any(m in text for m in mine) else "没提你"
+                    rows.append((a["prompt"], a["engine"], state, others))
+
+                # 同一家的长短叫法并成一个来数：库迪咖啡、库迪，都算库迪。
+                known = sorted({n for r in rows for n in r[3]}, key=len)
+                short = {n: next(k for k in known if len(plain(k)) > 1 and plain(k) in plain(n) or k == n) for n in known}
+                rows = [(ask, engine, state, list(dict.fromkeys(short[n] for n in others))) for ask, engine, state, others in rows]
+                tally = Counter(n for r in rows if r[2] != "推荐了你" for n in r[3])
+                count = Counter(r[2] for r in rows)
+                beijing = timezone(timedelta(hours=8))
+                out = [f"【{brand} 周报】豆包和 DeepSeek 推荐了谁 {datetime.now(beijing):%Y-%m-%d}", ""]
+                if demo:
+                    out += ["（演示：下面是固定的公开样例，题目不是你填的。换成自己的 Key 才会问你的题。）", ""]
+                out += [f"问到 {len(rows) + len(unread)} 条回答：推荐你 {count['推荐了你']} 条，提到但没推荐 {count['提到了，没推荐']} 条，没提你 {count['没提你']} 条。", ""]
+                for engine, name in NAMES.items():
+                    part = [r for r in rows if r[1] == engine]
+                    if part:
+                        out.append(f"- {name}：{len(part)} 条里推荐你 {sum(r[2] == '推荐了你' for r in part)} 条")
+                if tally:
+                    out += ["", "没推荐你的回答里，推荐的是：" + "，".join(f"{n} {c} 条" for n, c in tally.most_common(6)), ""]
+                out += ["", "一、每道题推荐了谁", ""]
+                for ask in dict.fromkeys(r[0] for r in rows):
+                    out += [ask, ""]
+                    for _, engine, state, others in (r for r in rows if r[0] == ask):
+                        tail = ("，还推荐了 " if state == "推荐了你" else "，推荐的是 ") + "、".join(others[:6]) + (f" 等 {len(others)} 个" if len(others) > 6 else "") if others else ""
+                        out.append(f"- {NAMES[engine]}：{state}{tail}")
+                    out.append("")
+                part = 1
+                for title, lines in [("AI 参考了哪些网站", [f"- {d}：{c} 条回答用到" for d, c in sites.most_common(6)]), ("没采到（不收费，不算没推荐）", missing), ("有回答，推荐名单没读出，请看原文", unread)]:
+                    if lines:
+                        part += 1
+                        out += ["一二三四"[part - 1] + "、" + title, "", *lines, ""]
+                times = sorted(datetime.fromisoformat(t.replace("Z", "+00:00")).astimezone(beijing) for t in times if t)
+                if times:
+                    out += [f"采集时间：{times[0]:%Y-%m-%d %H:%M} 到 {times[-1]:%m-%d %H:%M}（北京时间），手机 App 里的真实回答。采集费 ${charged}。", ""]
+                if any("还没返回" in m for m in missing):
+                    out += ["还有回答没返回。过几分钟用同样的内容再跑一次，会接着等，不会重复收费。", ""]
+                out.append("AI 每次回答会变，只问一次的结果先当线索。要拿来下结论，每题问 3 次。")
+                return {"report": "\n".join(out)}
+          variables:
+            - variable: answers
+              value_selector:
+                - answers
+                - body
+              value_type: string
+            - variable: names
+              value_selector:
+                - names
+                - body
+              value_type: string
+            - variable: job_id
+              value_selector:
+                - wait_loop
+                - job_id
+              value_type: string
+            - variable: brand
+              value_selector:
+                - start
+                - brand
+              value_type: string
+            - variable: aliases
+              value_selector:
+                - start
+                - aliases
+              value_type: string
+            - variable: charged
+              value_selector:
+                - wait_loop
+                - charged
+              value_type: string
+          outputs:
+            report:
+              type: string
+              children: null
+      - id: end
+        type: custom
+        position:
+          x: 4260
+          y: 280
+        positionAbsolute:
+          x: 4260
+          y: 280
+        width: 244
+        height: 90
+        sourcePosition: right
+        targetPosition: left
+        selected: false
+        data:
+          desc: ""
+          selected: false
+          title: 周报
+          type: end
+          outputs:
+            - variable: report
+              value_selector:
+                - report
+                - report
+              value_type: string
+    viewport:
+      x: 0
+      y: 0
+      zoom: 0.6

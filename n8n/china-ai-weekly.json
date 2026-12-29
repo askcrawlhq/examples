@@ -5,7 +5,7 @@
       "parameters": {
         "width": 620,
         "height": 230,
-        "content": "## 每周问豆包、DeepSeek、千问：还推荐你吗，谁顶替了你\n\n1. 建一个 **Bearer Auth** 凭证，填 AskCrawl Key，在 5 个 HTTP 节点里选它。\n2. 打开 **设置**，改品牌、竞品、题和平台。\n3. 点 **手动跑一次**。看 **周报** 的文字，**明细** 能下载成 CSV。\n4. 要自动发飞书，把群机器人地址填进 **设置**。发布后每周一 9 点跑。\n\n从第二批起，自动和上一批比。"
+        "content": "## 每周问豆包、DeepSeek、千问：还推荐你吗，谁顶替了你\n\n1. 建一个 **Bearer Auth** 凭证，名字填 **AskCrawl**，Token 填你的 Key。没有 Key 就填演示 Key：`ac_DEMO-public-samples-no-charge`\n2. 打开 **设置**，改品牌、竞品、题和平台。\n3. 点 **手动跑一次**。看 **周报** 的文字，**明细** 能下载成 CSV。\n4. 要自动发飞书，把群机器人地址填进 **设置**。发布后每周一 9 点跑。\n\n从第二批起，自动和上一批比。"
       },
       "id": "n1",
       "name": "说明",
@@ -105,8 +105,8 @@
       ],
       "credentials": {
         "httpBearerAuth": {
-          "id": "askcrawlBearer01",
-          "name": "AskCrawl API key"
+          "id": null,
+          "name": "AskCrawl"
         }
       },
       "retryOnFail": true,
@@ -130,8 +130,8 @@
       ],
       "credentials": {
         "httpBearerAuth": {
-          "id": "askcrawlBearer01",
-          "name": "AskCrawl API key"
+          "id": null,
+          "name": "AskCrawl"
         }
       },
       "retryOnFail": true,
@@ -214,8 +214,8 @@
       ],
       "credentials": {
         "httpBearerAuth": {
-          "id": "askcrawlBearer01",
-          "name": "AskCrawl API key"
+          "id": null,
+          "name": "AskCrawl"
         }
       },
       "retryOnFail": true,
@@ -252,17 +252,18 @@
       ],
       "credentials": {
         "httpBearerAuth": {
-          "id": "askcrawlBearer01",
-          "name": "AskCrawl API key"
+          "id": null,
+          "name": "AskCrawl"
         }
       },
       "retryOnFail": true,
       "maxTries": 3,
-      "waitBetweenTries": 3000
+      "waitBetweenTries": 3000,
+      "onError": "continueRegularOutput"
     },
     {
       "parameters": {
-        "jsCode": "// 同一组题里，比这一批早的最近一批。没有就用这一批自己，后面会写成“第一次跑”。\nconst now = $('查进度').last().json.data.item;\nconst before = ($input.first().json.data.items ?? [])\n  .filter((job) => job.id !== now.id && job.created_at < now.created_at && job.counts.pending === 0 && job.counts.answered > 0)\n  .sort((a, b) => (a.created_at < b.created_at ? 1 : -1))[0];\nreturn [{ json: { id: (before ?? now).id, first: !before, at: before?.created_at ?? null } }];"
+        "jsCode": "// 同一组题里，比这一批早的最近一批。没有就用这一批自己，后面会写成“第一次跑”。\nconst now = $('查进度').last().json.data.item, found = $input.first().json;\n// 演示 Key 查不了以前的批次，按第一次跑算。自己的 Key 查不到就停下，不当成第一次。\nconst demo = now.id === '00000000-0000-4000-8000-0000000de300';\nif (!found.data && !demo) throw new Error(`没查到以前的批次，请稍后再跑一次，不会重复收费。${JSON.stringify(found.error?.message ?? found).slice(0, 300)}`);\nconst before = (found.data?.items ?? [])\n  .filter((job) => job.id !== now.id && job.created_at < now.created_at && job.counts.pending === 0 && job.counts.answered > 0)\n  .sort((a, b) => (a.created_at < b.created_at ? 1 : -1))[0];\nreturn [{ json: { id: (before ?? now).id, first: !before, demo, at: before?.created_at ?? null } }];"
       },
       "id": "n11",
       "name": "挑上一批",
@@ -303,8 +304,8 @@
       ],
       "credentials": {
         "httpBearerAuth": {
-          "id": "askcrawlBearer01",
-          "name": "AskCrawl API key"
+          "id": null,
+          "name": "AskCrawl"
         }
       },
       "retryOnFail": true,
@@ -313,7 +314,7 @@
     },
     {
       "parameters": {
-        "jsCode": "// 每道题、每个平台一行：这次提没提你、第一个提的是谁、和上一批比有什么变化。\nconst cfg = $('设置').first().json, me = cfg['我的品牌'].brand;\nconst now = $('取这一批').first().json.data.items, prev = $('取上一批').first().json.data.items;\nconst last = $('挑上一批').first().json;\nconst NAMES = { doubao: '豆包', deepseek: 'DeepSeek', qwen: '千问', yuanbao: '元宝', kimi: 'Kimi', ernie: '文心', baidu: '百度 AI' };\nconst KINDS = { web: ' 网页', app: ' App', api: ' 接口' };\nconst nameOf = (engine) => { const [who, kind = ''] = engine.split('.'); return (NAMES[who] ?? who) + (KINDS[kind] ?? ` ${kind}`); };\nconst group = (items) => {\n  const all = new Map();\n  for (const a of items) {\n    const key = `${a.prompt}\\n${a.engine}`, g = all.get(key) ?? { prompt: a.prompt, engine: a.engine, got: 0, hits: 0, seen: new Set(), first: [], used: new Set(), failed: null };\n    all.set(key, g);\n    if (a.status !== 'answered') { g.failed = a.failure_reason ?? a.status; continue; }\n    g.got += 1;\n    const brands = [...(a.brands ?? [])].sort((x, y) => x.position - y.position);\n    for (const b of brands) g.seen.add(b.brand);\n    if (brands[0]) g.first.push(brands[0].brand);\n    if (g.seen.has(me) && brands.some((b) => b.brand === me)) g.hits += 1;\n    for (const c of a.citations ?? []) if (c.cited !== false) g.used.add(c.domain);\n  }\n  return all;\n};\nconst current = group(now), before = last.first ? new Map() : group(prev);\nconst rows = [...current].map(([key, g]) => {\n  const old = before.get(key);\n  let change = '';\n  if (!g.got) change = '这次没采到，不收费';\n  else if (!old || !old.got) change = last.first ? '第一次跑' : '上一批没有这道题';\n  else if (old.hits && !g.hits) {\n    const fresh = [...g.seen].filter((b) => !old.seen.has(b));\n    const there = [...g.seen];\n    change = `掉了：上次提到你，这次没有。${fresh.length ? `新出现 ${fresh.join('、')}` : there.length ? `这次提到 ${there.join('、')}` : '你和竞品都没提'}`;\n  } else if (!old.hits && g.hits) change = '新增：上次没提你，这次提到了';\n  else change = g.hits ? '两次都提到你' : '两次都没提你';\n  return { 题: g.prompt, 平台: nameOf(g.engine), 提到你: g.got ? `${g.hits}/${g.got}` : '没采到', 最先提到: g.first.join('、') || '竞品名单里的都没提', 提到了谁: [...g.seen].join('、'), 变化: change, 来源网站: [...g.used].slice(0, 8).join('、'), 没采到的原因: g.failed ?? '' };\n});\nconst got = rows.filter((r) => r.提到你 !== '没采到'), hit = got.filter((r) => !r.提到你.startsWith('0/'));\nconst pick = (word) => rows.filter((r) => r.变化.startsWith(word)).map((r) => `· ${r.平台}「${r.题}」 ${r.变化.replace(/^.{2}：/, '')}`);\nconst rivals = {};\nfor (const r of got) if (r.提到你.startsWith('0/')) for (const b of r.提到了谁.split('、').filter(Boolean)) rivals[b] = (rivals[b] ?? 0) + 1;\nconst top = Object.entries(rivals).sort((a, b) => b[1] - a[1]).map(([b, n]) => `${b} ${n} 处`).join('，');\nconst text = [\n  `${me}：${got.length} 处问到回答，${hit.length} 处提到你`,\n  top ? `没提你的地方，提的是：${top}` : '',\n  last.first ? '第一次跑，下周起自动和这一批比。' : `和 ${String(last.at).slice(0, 10)} 那批比：`,\n  ...pick('掉了'), ...pick('新增'),\n  !last.first && !pick('掉了').length && !pick('新增').length ? '· 没有变化' : '',\n  rows.length > got.length ? `${rows.length - got.length} 处没采到，不收费` : '',\n  cfg['每题问几次'] < 3 ? '每题只问了一次，AI 每次回答本来就会变。要拿这个下结论，把“每题问几次”改成 3。' : '',\n].filter(Boolean).join('\\n');\nreturn [{ json: { text, rows } }];\n"
+        "jsCode": "// 每道题、每个平台一行：这次提没提你、第一个提的是谁、和上一批比有什么变化。\nconst cfg = $('设置').first().json, me = cfg['我的品牌'].brand;\nconst last = $('挑上一批').first().json;\n// 演示 Key 返回所有平台的固定样例，只留你选的平台。\nconst now = $('取这一批').first().json.data.items.filter((a) => !last.demo || cfg['平台'].includes(a.engine)), prev = $('取上一批').first().json.data.items;\nconst NAMES = { doubao: '豆包', deepseek: 'DeepSeek', qwen: '千问', yuanbao: '元宝', kimi: 'Kimi', ernie: '文心', baidu: '百度 AI' };\nconst KINDS = { web: ' 网页', app: ' App', api: ' 接口' };\nconst nameOf = (engine) => { const [who, kind = ''] = engine.split('.'); return (NAMES[who] ?? who) + (KINDS[kind] ?? ` ${kind}`); };\nconst group = (items) => {\n  const all = new Map();\n  for (const a of items) {\n    const key = `${a.prompt}\\n${a.engine}`, g = all.get(key) ?? { prompt: a.prompt, engine: a.engine, got: 0, hits: 0, seen: new Set(), first: [], used: new Set(), failed: null };\n    all.set(key, g);\n    if (a.status !== 'answered') { g.failed = a.failure_reason ?? a.status; continue; }\n    g.got += 1;\n    const brands = [...(a.brands ?? [])].sort((x, y) => x.position - y.position);\n    for (const b of brands) g.seen.add(b.brand);\n    if (brands[0]) g.first.push(brands[0].brand);\n    if (g.seen.has(me) && brands.some((b) => b.brand === me)) g.hits += 1;\n    for (const c of a.citations ?? []) if (c.cited !== false) g.used.add(c.domain);\n  }\n  return all;\n};\nconst current = group(now), before = last.first ? new Map() : group(prev);\nconst rows = [...current].map(([key, g]) => {\n  const old = before.get(key);\n  let change = '';\n  if (!g.got) change = '这次没采到，不收费';\n  else if (!old || !old.got) change = last.first ? '第一次跑' : '上一批没有这道题';\n  else if (old.hits && !g.hits) {\n    const fresh = [...g.seen].filter((b) => !old.seen.has(b));\n    const there = [...g.seen];\n    change = `掉了：上次提到你，这次没有。${fresh.length ? `新出现 ${fresh.join('、')}` : there.length ? `这次提到 ${there.join('、')}` : '你和竞品都没提'}`;\n  } else if (!old.hits && g.hits) change = '新增：上次没提你，这次提到了';\n  else change = g.hits ? '两次都提到你' : '两次都没提你';\n  return { 题: g.prompt, 平台: nameOf(g.engine), 提到你: g.got ? `${g.hits}/${g.got}` : '没采到', 最先提到: g.first.join('、') || '竞品名单里的都没提', 提到了谁: [...g.seen].join('、'), 变化: change, 来源网站: [...g.used].slice(0, 8).join('、'), 没采到的原因: g.failed ?? '' };\n});\nconst got = rows.filter((r) => r.提到你 !== '没采到'), hit = got.filter((r) => !r.提到你.startsWith('0/'));\nconst pick = (word) => rows.filter((r) => r.变化.startsWith(word)).map((r) => `· ${r.平台}「${r.题}」 ${r.变化.replace(/^.{2}：/, '')}`);\nconst rivals = {};\nfor (const r of got) if (r.提到你.startsWith('0/')) for (const b of r.提到了谁.split('、').filter(Boolean)) rivals[b] = (rivals[b] ?? 0) + 1;\nconst top = Object.entries(rivals).sort((a, b) => b[1] - a[1]).map(([b, n]) => `${b} ${n} 处`).join('，');\nconst text = [\n  last.demo ? '【演示】下面是固定样例，题目不是你填的，也没有统计品牌。换成自己的 Key 才会问你的题。' : '',\n  `${me}：${got.length} 处问到回答，${hit.length} 处提到你`,\n  top ? `没提你的地方，提的是：${top}` : '',\n  last.first ? '第一次跑，下周起自动和这一批比。' : `和 ${String(last.at).slice(0, 10)} 那批比：`,\n  ...pick('掉了'), ...pick('新增'),\n  !last.first && !pick('掉了').length && !pick('新增').length ? '· 没有变化' : '',\n  rows.length > got.length ? `${rows.length - got.length} 处没采到，不收费` : '',\n  cfg['每题问几次'] < 3 ? '每题只问了一次，AI 每次回答本来就会变。要拿这个下结论，把“每题问几次”改成 3。' : '',\n].filter(Boolean).join('\\n');\nreturn [{ json: { text, rows } }];\n"
       },
       "id": "n13",
       "name": "周报",
@@ -576,6 +577,7 @@
     }
   },
   "settings": {
-    "executionOrder": "v1"
+    "executionOrder": "v1",
+    "timezone": "Asia/Shanghai"
   }
 }
