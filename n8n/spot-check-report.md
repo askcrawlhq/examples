@@ -4,7 +4,7 @@ Import [`spot-check-report.json`](spot-check-report.json) into n8n and upload th
 
 ![Real result: 10 of 12 rows checked, 7 match, 3 no match](spot-check-report.png)
 
-This is a real run on 2026-12-29 with the synthetic sample report that comes with the workflow. The claims under "Report says" are made up and belong to no agency. The answers are real. All 10 were collected, for `$0.0172`.
+This is a real run on 2026-12-29 with the synthetic sample report that comes with the workflow. The claims under "Report says" are made up and belong to no agency. The answers are real, AI-generated and kept as captured; nobody has fact-checked them. All 10 were collected, for `$0.0172`.
 
 ## Set up
 
