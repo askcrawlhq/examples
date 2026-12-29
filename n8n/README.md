@@ -4,6 +4,7 @@
 |---|---|
 | [`check-geo-report.json`](check-geo-report.json) · [说明](check-geo-report.md) | 服务商交来一份 GEO 报告，用 AskCrawl 抽 10 题重问，标出对不上的 |
 | [`china-ai-weekly.json`](china-ai-weekly.json) · 说明在下面 | 每周问豆包、DeepSeek、千问，还推荐你吗，谁顶替了你 |
+| [`spot-check-report.json`](spot-check-report.json) · [English](spot-check-report.md) | Spot-check an AI visibility report against live ChatGPT and Google AI answers |
 | [`weekly-ai-answers.json`](weekly-ai-answers.json) · [English](#ask-any-ai-platform-every-week-one-row-per-answer) | Ask any AI platform every week, one row per answer |
 
 ---

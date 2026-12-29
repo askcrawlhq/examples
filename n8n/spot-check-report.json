@@ -1,0 +1,588 @@
+{
+  "name": "Spot-check an AI visibility report against live ChatGPT and Google AI answers",
+  "nodes": [
+    {
+      "parameters": {
+        "width": 1344,
+        "height": 490,
+        "content": "# Spot-check an AI visibility report against live ChatGPT and Google AI answers\n\nFor marketers and business owners who pay an agency or a tool for AI visibility reports. It checks whether the brands a report says AI recommends are the ones AI recommends today.\n\n### How it works\n1. Upload the report, or run the synthetic sample. Its claims are made up.\n2. Ten rows are drawn at random and quoted. Over your limit, nothing is submitted.\n3. The AskCrawl node asks those questions again on the platforms in the report and waits for the answers.\n4. Each row is marked **Match**, **No match** or **Not collected**, with the answer text and capture time. You also get an Excel file.\n\n### Setup\n1. Install the community node `n8n-nodes-askcrawl` ([how to install](https://docs.n8n.io/integrations/community-nodes/installation/)). Tested: version 0.2.0 on self-hosted n8n 2.50.20.\n2. Open **Get a free quote** and create an **AskCrawl API** credential. Select the same credential in **Ask the AI platforms** and **Read who was recommended**. `ac_DEMO-public-samples-no-charge` works without an account and returns fixed samples. n8n shows \"Couldn't connect\" for this demo key; the workflow still runs.\n3. Use the arrow beside **Execute** to run **Try the sample**. Then run **Upload the report** with an .xlsx or .csv file that has question, platform and recommended columns.\n\n### Customization\nChange the number of rows, answers per question, spending limit and draw in **Settings**. Write a brand's other names in brackets: ASICS (Asics Gel).\n\n### Limitations\nAI answers vary, so one mismatch does not prove a report wrong. Set samples_per_question to 3 before you raise it. The same report returns the same answers at no extra charge until you change draw_number."
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -500
+      ],
+      "id": "About this workflow",
+      "name": "About this workflow"
+    },
+    {
+      "parameters": {
+        "width": 916,
+        "height": 560,
+        "content": "## 1. Read the report and draw rows\nThe sample is synthetic. In **Settings**: rows_to_check is how many rows to ask again, samples_per_question is how many answers per question, max_spend_usd stops the run before it costs more, and a new draw_number picks other rows.",
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        20
+      ],
+      "id": "Section 1",
+      "name": "Section 1"
+    },
+    {
+      "parameters": {
+        "width": 668,
+        "height": 560,
+        "content": "## 2. Quote, then ask\nStops before anything is submitted if the quote is over max_spend_usd.",
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        876,
+        20
+      ],
+      "id": "Section 2",
+      "name": "Section 2"
+    },
+    {
+      "parameters": {
+        "width": 648,
+        "height": 560,
+        "content": "## 3. Compare\nAnswers that were not collected are kept apart from mismatches.",
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1568,
+        20
+      ],
+      "id": "Section 3",
+      "name": "Section 3"
+    },
+    {
+      "parameters": {
+        "width": 876,
+        "height": 560,
+        "content": "## 4. Show the result\nA page with an Excel download, or the output of **Build the result** when you run the sample.",
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2236,
+        20
+      ],
+      "id": "Section 4",
+      "name": "Section 4"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        140
+      ],
+      "id": "Try the sample",
+      "name": "Try the sample"
+    },
+    {
+      "parameters": {
+        "formTitle": "Spot-check an AI visibility report",
+        "formDescription": "Upload the table your agency or tool gave you. Rows drawn at random are asked again, and each claim is compared with the new answer.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Report (.xlsx or .csv)",
+              "fieldName": "report",
+              "fieldType": "file",
+              "multipleFiles": false,
+              "acceptFileTypes": ".xlsx,.csv",
+              "requiredField": true
+            }
+          ]
+        },
+        "responseMode": "lastNode",
+        "options": {
+          "appendAttribution": false,
+          "buttonLabel": "Check the report"
+        }
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.5,
+      "position": [
+        0,
+        340
+      ],
+      "id": "Upload the report",
+      "name": "Upload the report"
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"report\": [\n    {\n      \"question\": \"Which running shoes are best for flat feet?\",\n      \"platform\": \"ChatGPT\",\n      \"recommended\": \"Brooks, ASICS (Asics Gel)\"\n    },\n    {\n      \"question\": \"Which running shoes are best for flat feet?\",\n      \"platform\": \"Google AI Overview\",\n      \"recommended\": \"Nike\"\n    },\n    {\n      \"question\": \"What is the best CRM software for small businesses?\",\n      \"platform\": \"ChatGPT\",\n      \"recommended\": \"HubSpot\"\n    },\n    {\n      \"question\": \"What is the best CRM software for small businesses?\",\n      \"platform\": \"Google AI Overview\",\n      \"recommended\": \"Salesforce\"\n    },\n    {\n      \"question\": \"What are the best noise cancelling headphones under $200?\",\n      \"platform\": \"ChatGPT\",\n      \"recommended\": \"Sony\"\n    },\n    {\n      \"question\": \"What are the best noise cancelling headphones under $200?\",\n      \"platform\": \"Google AI Overview\",\n      \"recommended\": \"Bose\"\n    },\n    {\n      \"question\": \"What is the best project management tool for a small team?\",\n      \"platform\": \"ChatGPT\",\n      \"recommended\": \"Trello\"\n    },\n    {\n      \"question\": \"What is the best project management tool for a small team?\",\n      \"platform\": \"Google AI Overview\",\n      \"recommended\": \"Asana\"\n    },\n    {\n      \"question\": \"Which robot vacuum is best for pet hair?\",\n      \"platform\": \"ChatGPT\",\n      \"recommended\": \"iRobot (Roomba)\"\n    },\n    {\n      \"question\": \"Which robot vacuum is best for pet hair?\",\n      \"platform\": \"Google AI Overview\",\n      \"recommended\": \"Roborock\"\n    },\n    {\n      \"question\": \"Which email marketing service is best for a small online store?\",\n      \"platform\": \"ChatGPT\",\n      \"recommended\": \"Klaviyo\"\n    },\n    {\n      \"question\": \"Which email marketing service is best for a small online store?\",\n      \"platform\": \"Google AI Overview\",\n      \"recommended\": \"Mailchimp\"\n    }\n  ]\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        224,
+        140
+      ],
+      "id": "Synthetic sample report",
+      "name": "Synthetic sample report"
+    },
+    {
+      "parameters": {
+        "operation": "xlsx",
+        "binaryPropertyName": "report",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        224,
+        340
+      ],
+      "id": "Read the report file",
+      "name": "Read the report file",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"rows_to_check\": 10,\n  \"samples_per_question\": 1,\n  \"max_spend_usd\": \"0.50\",\n  \"draw_number\": 1\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        448,
+        240
+      ],
+      "id": "Settings",
+      "name": "Settings",
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// Finds the question, platform and claimed-brand columns, draws rows at random and groups them by platform.\nconst cfg = $('Settings').first().json;\nlet input = $('Upload the report').isExecuted ? $('Read the report file').all().map((i) => i.json) : $('Synthetic sample report').first().json.report;\ninput = input.filter((row) => Object.values(row).some((v) => String(v ?? '').trim()));\nif (!input.length) throw new Error('The report is empty. Put the column names in the top row and one claim per row below it.');\n// n8n reads a CSV as Latin text. If the file is UTF-8, restore names such as Nestlé.\nconst bytes = (s) => Uint8Array.from(s, (c) => c.charCodeAt(0));\nconst utf8 = (v) => { if (typeof v !== 'string' || !/[\\x80-\\xff]/.test(v) || /[^\\x00-\\xff]/.test(v)) return v; try { return new TextDecoder('utf-8', { fatal: true }).decode(bytes(v)); } catch { return v; } };\ninput = input.map((row) => Object.fromEntries(Object.entries(row).map(([k, v]) => [utf8(k), utf8(v)])));\n\nconst plain = (s) => String(s ?? '').toLowerCase().replace(/[^\\p{L}\\p{N}]+/gu, '');\nconst headers = [...new Set(input.flatMap((row) => Object.keys(row)))];\nconst find = (words) => headers.find((h) => words.some((w) => plain(h) === w)) ?? headers.find((h) => words.some((w) => plain(h).includes(w)));\nconst Q = find(['question', 'prompt', 'query']), P = find(['platform', 'engine', 'model']), B = find(['recommended', 'claimed', 'brand']);\nconst missing = [[Q, 'question'], [P, 'platform'], [B, 'recommended']].filter(([col]) => !col).map(([, name]) => name);\nif (missing.length) throw new Error(`Missing column: ${missing.join(', ')}. The report needs question, platform and recommended. Found: ${headers.join(', ')}.`);\n\nconst PLATFORMS = { chatgpt: 'chatgpt.web', googleaioverview: 'google.ai_overview', googleaioverviews: 'google.ai_overview', aioverview: 'google.ai_overview', aioverviews: 'google.ai_overview', googleaimode: 'google.ai_mode', aimode: 'google.ai_mode', perplexity: 'perplexity.web', gemini: 'gemini.web', copilot: 'copilot.web', microsoftcopilot: 'copilot.web' };\nconst engineOf = (cell) => (/^[a-z_]+\\.[a-z_]+$/.test(String(cell).trim()) ? String(cell).trim() : PLATFORMS[plain(cell)] ?? null);\n// \"ASICS (Asics Gel), Brooks\" is two brands. The names in brackets are other names for the same brand.\nconst claims = (cell) => (String(cell ?? '').match(/[^,;\\n(]+(?:\\([^)]*\\))?/g) ?? []).map((s) => s.trim()).filter(Boolean).map((text) => ({ text, names: text.split(/[(),;/]+/).map((n) => n.trim()).filter(Boolean) }));\nconst seen = new Set(), rows = [];\ninput.forEach((row, i) => {\n  const question = String(row[Q] ?? '').trim(), engine = engineOf(row[P] ?? ''), key = `${question}\\n${engine ?? row[P]}`;\n  if (!question || seen.has(key)) return;\n  seen.add(key);\n  rows.push({ line: i + 2, question, platform: String(row[P] ?? '').trim(), engine, claimed: claims(row[B]) });\n});\nconst usable = rows.filter((r) => r.engine && r.claimed.length);\nif (!usable.length) throw new Error('No row can be checked. Each row needs a question, a brand, and a platform such as ChatGPT, Google AI Overview, Google AI Mode, Perplexity, Gemini or Copilot.');\n\n// The draw depends only on the questions, the platforms and draw_number, so the same report always gives the same rows and is not charged twice.\nlet seed = 7;\nfor (const c of JSON.stringify([usable.map((r) => [r.question, r.engine]), cfg.draw_number])) seed = Math.imul(seed ^ c.codePointAt(0), 16777619) >>> 0;\nconst random = () => { seed = (seed + 0x6d2b79f5) >>> 0; let t = Math.imul(seed ^ (seed >>> 15), seed | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };\nfor (let i = usable.length - 1; i > 0; i -= 1) { const j = Math.floor(random() * (i + 1)); [usable[i], usable[j]] = [usable[j], usable[i]]; }\nconst drawn = usable.slice(0, Number(cfg.rows_to_check) || 10);\nreturn [...new Set(drawn.map((r) => r.engine))].sort().map((engine) => {\n  const mine = drawn.filter((r) => r.engine === engine).sort((a, b) => a.line - b.line);\n  return { json: { engine, prompts: mine.map((r) => r.question), rows: mine, report_rows: rows.length, skipped: rows.length - rows.filter((r) => r.engine && r.claimed.length).length } };\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        672,
+        200
+      ],
+      "id": "Draw random rows",
+      "name": "Draw random rows",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "resource": "job",
+        "prompts": "={{ $json.prompts }}",
+        "engines": "={{ [$json.engine] }}",
+        "samples": "={{ Number($('Settings').first().json.samples_per_question) }}",
+        "operation": "quote",
+        "options": {}
+      },
+      "type": "n8n-nodes-askcrawl.askCrawl",
+      "typeVersion": 1,
+      "position": [
+        896,
+        200
+      ],
+      "id": "Get a free quote",
+      "name": "Get a free quote",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Adds up the quotes for every platform. Over the limit, nothing is submitted.\nconst jobs = $('Draw random rows').all(0).map((i) => i.json), quotes = $input.all().map((i) => i.json), cap = Number($('Settings').first().json.max_spend_usd);\nconst failed = quotes.find((q) => q.error);\nif (failed) throw new Error(failed.error);\nconst total = quotes.reduce((sum, q) => sum + Number(q.max_charge), 0);\nif (!(total <= cap)) throw new Error(`This check could cost up to $${total.toFixed(4)}, over your limit of $${cap}. Nothing was submitted or charged. Lower rows_to_check or raise max_spend_usd in Settings.`);\nreturn jobs.map((job, i) => ({ json: { ...job, max_charge: quotes[i].max_charge } }));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1120,
+        200
+      ],
+      "id": "Stop if over the limit",
+      "name": "Stop if over the limit",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "resource": "job",
+        "prompts": "={{ $json.prompts }}",
+        "engines": "={{ [$json.engine] }}",
+        "samples": "={{ Number($('Settings').first().json.samples_per_question) }}",
+        "operation": "create",
+        "maxPrice": "={{ $json.max_charge }}",
+        "waitMode": "poll",
+        "maxWaitMinutes": 20,
+        "output": "answers",
+        "simplify": false,
+        "options": {
+          "tags": "report spot-check",
+          "idempotencyKey": "=n8n-spot-check-{{ $workflow.id }}-{{ JSON.stringify([$json.engine, $json.prompts, $('Settings').first().json.samples_per_question, $('Settings').first().json.draw_number]).hash('md5') }}"
+        }
+      },
+      "type": "n8n-nodes-askcrawl.askCrawl",
+      "typeVersion": 1,
+      "position": [
+        1344,
+        200
+      ],
+      "id": "Ask the AI platforms",
+      "name": "Ask the AI platforms",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// The recommendations endpoint reads up to 20 answers at a time. The demo key's fixed samples are not sent.\nconst byJob = {};\nfor (const { json: a } of $input.all()) if (a.job_id !== '00000000-0000-4000-8000-0000000de300' && a.job_id && a.status === 'answered') (byJob[a.job_id] ??= []).push(a.id);\nconst groups = Object.entries(byJob).flatMap(([job_id, ids]) => Array.from({ length: Math.ceil(ids.length / 20) }, (_, n) => ({ job_id, answer_ids: ids.slice(n * 20, n * 20 + 20) })));\nreturn (groups.length ? groups : [{ job_id: null }]).map((json) => ({ json }));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1588,
+        200
+      ],
+      "id": "Group answers by job",
+      "name": "Group answers by job"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.askcrawl.com/v1/reports/recommendations",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "askCrawlApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json) }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        1802,
+        200
+      ],
+      "id": "Read who was recommended",
+      "name": "Read who was recommended",
+      "onError": "continueRegularOutput",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    },
+    {
+      "parameters": {
+        "jsCode": "// Compares each claim with the new answers. An answer that was not collected never counts as \"no match\".\nconst jobs = $('Draw random rows').all(0).map((i) => i.json), out = $('Ask the AI platforms').all().map((i) => i.json);\nconst answers = [...new Map(out.filter((a) => a.prompt && a.engine).map((a) => [a.id, a])).values()];\nconst demo = answers.some((a) => a.job_id === '00000000-0000-4000-8000-0000000de300');\nconst problem = out.find((a) => a.error)?.error, running = out.some((a) => a.counts?.pending > 0);\nconst WHY = { no_answer: 'The platform showed no AI answer for this question', refused: 'The platform declined to answer', timeout: 'The platform took too long', upstream_failed: 'The platform did not respond', invalid_content: 'The answer came back incomplete', engine_unavailable: 'This platform is not available right now' };\n// The demo key returns fixed samples. These are the brands they recommend; with your own key this list is not used.\nconst SAMPLE = { 'chatgpt.web': ['Brooks', 'ASICS', 'HOKA', 'Saucony', 'New Balance'], 'google.ai_overview': ['Zoho CRM', 'Bigin', 'HubSpot', 'Pipedrive', 'monday CRM', 'Less Annoying CRM'] };\nconst names = new Map();\nfor (const { json } of $('Read who was recommended').all()) for (const a of json.data?.item?.answers ?? []) if (a.names) names.set(a.answer_id, a.names);\nconst listOf = (a) => (demo ? SAMPLE[a.engine]?.map((name) => ({ name, recommended: true })) : names.get(a.id));\n// Whole words only, so \"Nike\" does not match \"Nikea\".\nconst words = (s) => ` ${String(s ?? '').toLowerCase().replace(/[^\\p{L}\\p{N}]+/gu, ' ').trim()} `;\nconst has = (list, claimed) => list.some((n) => [n.name, ...(n.variants ?? [])].some((v) => claimed.some((c) => words(v).includes(words(c)) || words(c).includes(words(v)))));\nconst rows = [];\nfor (const job of jobs) for (const row of job.rows) {\n  const all = answers.filter((a) => a.engine === row.engine && a.prompt === row.question), got = all.filter((a) => a.status === 'answered'), read = got.filter((a) => listOf(a));\n  let result, detail;\n  if (!got.length) {\n    result = 'Not collected';\n    detail = demo ? 'The demo key has no sample for this question' : all.length ? [...new Set(all.map((a) => WHY[a.failure_reason ?? a.status] ?? a.status))].join('; ') : problem ?? (running ? 'Still running. Submit the same report again in a few minutes to pick it up at no extra charge' : 'No answer came back');\n  } else if (!read.length) {\n    result = 'Not collected';\n    detail = 'The answer arrived, but its recommendations could not be read this time. Run the same report again in a few minutes at no extra charge';\n  } else {\n    const each = row.claimed.map(({ text, names: claimed }) => {\n      const hits = read.filter((a) => has(listOf(a).filter((n) => n.recommended), claimed)).length;\n      const said = read.some((a) => claimed.some((c) => words(a.text ?? a.markdown).includes(words(c))));\n      return { hits, text: `${text}: ${hits ? (read.length > 1 ? `recommended in ${hits} of ${read.length} answers` : 'recommended') : said ? 'mentioned, not recommended' : 'not mentioned'}` };\n    });\n    result = each.every((e) => e.hits) ? 'Match' : 'No match';\n    detail = each.map((e) => e.text).join('; ');\n  }\n  rows.push({ result, report_row: row.line, question: row.question, platform: row.platform, report_says: row.claimed.map((c) => c.text).join(', '), now_recommended: [...new Set(read.flatMap((a) => listOf(a).filter((n) => n.recommended).map((n) => n.name)))].join(', '), detail, collected_at: got[0]?.evidence?.captured_at ?? '', answer: got.map((a) => a.text ?? a.markdown ?? '').join('\\n\\n----\\n\\n'), answer_id: got.map((a) => a.id).join(', ') });\n}\nconst order = ['No match', 'Not collected', 'Match'];\nreturn rows.sort((a, b) => order.indexOf(a.result) - order.indexOf(b.result) || a.report_row - b.report_row).map((json) => ({ json }));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2016,
+        200
+      ],
+      "id": "Compare with the report",
+      "name": "Compare with the report"
+    },
+    {
+      "parameters": {
+        "operation": "xlsx",
+        "options": {
+          "fileName": "report-spot-check.xlsx",
+          "sheetName": "Spot-check"
+        }
+      },
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        2260,
+        200
+      ],
+      "id": "Save as Excel",
+      "name": "Save as Excel"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Builds the result: a headline, then one line per checked row, mismatches at the top.\nconst rows = $('Compare with the report').all().map((i) => i.json), jobs = $('Draw random rows').all(0).map((i) => i.json);\nconst n = (result) => rows.filter((r) => r.result === result).length;\nconst esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\nconst title = `${rows.length} of ${jobs[0].report_rows} rows checked: ${n('Match')} match, ${n('No match')} no match, ${n('Not collected')} not collected`;\nconst notes = [\n  rows.some((r) => r.detail.startsWith('The demo key')) ? 'The demo key returns two fixed samples, so most rows show Not collected. Use your own key to ask the questions for real.' : '',\n  jobs[0].skipped ? `${jobs[0].skipped} rows were left out: the platform was not recognised or no brand was given.` : '',\n  n('No match') ? 'Check whether the same brand appears under another name. If so, write it as ASICS (Asics Gel) in the report and submit it again; the same answers come back at no charge.' : '',\n  'AI answers change from run to run, so one mismatch does not prove a report is wrong. Set samples_per_question to 3 and check those rows again before you raise them.',\n].filter(Boolean);\nconst text = [title, '', ...rows.map((r) => `[${r.result}] row ${r.report_row}, ${r.platform}: \"${r.question}\" Report says: ${r.report_says}. ${r.detail}.`), '', ...notes].join('\\n');\nconst line = (tag, cells) => `<tr>${cells.map((c) => `<${tag}>${c}</${tag}>`).join('')}</tr>`;\nconst html = `<table><thead>${line('th', ['Result', 'Question', 'Platform', 'Report says', 'Recommended now', 'Detail', 'Collected (UTC)', 'Answer'])}</thead><tbody>${rows.map((r) => line('td', [`<b>${r.result}</b>`, esc(r.question), esc(r.platform), esc(r.report_says), esc(r.now_recommended || '-'), esc(r.detail), esc(r.collected_at.slice(0, 16).replace('T', ' ') || '-'), esc(r.answer.replace(/[*#]+/g, '').replace(/\\s+/g, ' ').trim().slice(0, 160)) + (r.answer.length > 160 ? '...' : '')])).join('')}</tbody></table>${notes.map((t) => `<p>${esc(t)}</p>`).join('')}`;\nreturn [{ json: { title, text, html } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2474,
+        200
+      ],
+      "id": "Build the result",
+      "name": "Build the result"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $('Upload the report').isExecuted }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2688,
+        200
+      ],
+      "id": "Started from the form?",
+      "name": "Started from the form?"
+    },
+    {
+      "parameters": {
+        "operation": "completion",
+        "respondWith": "returnBinary",
+        "completionTitle": "={{ $json.title }}",
+        "completionMessage": "={{ $json.html }}",
+        "inputDataFieldName": "data",
+        "options": {
+          "appendAttribution": false,
+          "customCss": "body{background:#fbfcfe}.container{width:auto;max-width:1280px;padding:24px 16px;text-align:left}.header h1{color:#222;font-size:20px;font-weight:600;padding-bottom:12px}.header p{color:#333;font-size:14px;line-height:1.5;white-space:normal!important}table{border-collapse:collapse;width:100%;margin-bottom:12px}th,td{border:1px solid #dbdfe7;padding:8px 10px;text-align:left;vertical-align:top}th{background:#f3f5f9;white-space:nowrap}td:first-child{white-space:nowrap}"
+        }
+      },
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 2.5,
+      "position": [
+        2912,
+        200
+      ],
+      "id": "Show the result page",
+      "name": "Show the result page"
+    },
+    {
+      "parameters": {
+        "operation": "completion",
+        "respondWith": "text",
+        "completionTitle": "The check did not run",
+        "completionMessage": "={{ String($json.error.message ?? $json.error).replace(/ \\[line \\d+\\]$/, '') }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 2.5,
+      "position": [
+        1120,
+        400
+      ],
+      "id": "Explain what went wrong",
+      "name": "Explain what went wrong"
+    }
+  ],
+  "connections": {
+    "Try the sample": {
+      "main": [
+        [
+          {
+            "node": "Synthetic sample report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload the report": {
+      "main": [
+        [
+          {
+            "node": "Read the report file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Synthetic sample report": {
+      "main": [
+        [
+          {
+            "node": "Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read the report file": {
+      "main": [
+        [
+          {
+            "node": "Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Settings": {
+      "main": [
+        [
+          {
+            "node": "Draw random rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Draw random rows": {
+      "main": [
+        [
+          {
+            "node": "Get a free quote",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Explain what went wrong",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get a free quote": {
+      "main": [
+        [
+          {
+            "node": "Stop if over the limit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Stop if over the limit": {
+      "main": [
+        [
+          {
+            "node": "Ask the AI platforms",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Explain what went wrong",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ask the AI platforms": {
+      "main": [
+        [
+          {
+            "node": "Group answers by job",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Group answers by job": {
+      "main": [
+        [
+          {
+            "node": "Read who was recommended",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read who was recommended": {
+      "main": [
+        [
+          {
+            "node": "Compare with the report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Compare with the report": {
+      "main": [
+        [
+          {
+            "node": "Save as Excel",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save as Excel": {
+      "main": [
+        [
+          {
+            "node": "Build the result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build the result": {
+      "main": [
+        [
+          {
+            "node": "Started from the form?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Started from the form?": {
+      "main": [
+        [
+          {
+            "node": "Show the result page",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

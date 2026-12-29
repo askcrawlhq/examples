@@ -408,8 +408,8 @@
         }
       },
       "retryOnFail": true,
-      "maxTries": 2,
-      "waitBetweenTries": 1000,
+      "maxTries": 3,
+      "waitBetweenTries": 3000,
       "onError": "continueRegularOutput"
     },
     {
