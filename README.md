@@ -32,7 +32,7 @@ The quickstart examples have no dependencies. The API itself is a hosted service
 | [`langchain/`](langchain/) | One question to several platforms at once with `ChatOpenAI` |
 | [`coze/`](coze/) | 扣子插件的 OpenAPI 文件。An OpenAPI file for a Coze plugin |
 | [`mcp/`](mcp/) | Connecting an AI assistant to the remote MCP server |
-| [`postman/`](postman/) | A Postman collection of the main flow: catalog, free quote, create a job, read it, report, engine success rates. Set the `api_key` variable. For every endpoint, import [`openapi.json`](https://www.askcrawl.com/openapi.json) into Postman |
+| [`postman/`](postman/) | A Postman collection of the main flow: catalog, free quote, create a job, read it, report, engine availability and timing. Set the `api_key` variable. For every endpoint, import [`openapi.json`](https://www.askcrawl.com/openapi.json) into Postman |
 
 ## Before you run anything
 

@@ -238,7 +238,7 @@
    "response": []
   },
   {
-   "name": "7. Success rate and time per engine (no key)",
+   "name": "7. Availability and capture time per engine (no key)",
    "request": {
     "method": "GET",
     "header": [],
@@ -253,7 +253,7 @@
       "engines"
      ]
     },
-    "description": "Last 30 days, per open engine.",
+    "description": "Live availability and typical capture time per open engine.",
     "auth": {
      "type": "noauth"
     }

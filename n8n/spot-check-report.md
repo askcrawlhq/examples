@@ -10,7 +10,7 @@ This is a real run on 2026-12-29 with the synthetic sample report that comes wit
 
 Tested with `n8n-nodes-askcrawl` 0.2.0 on self-hosted n8n 2.50.20.
 
-1. Install the community node `n8n-nodes-askcrawl` ([how to install](https://docs.n8n.io/integrations/community-nodes/installation/)).
+1. In the n8n node panel, search for **AskCrawl** and select **Install**. If you can't find it, ask an admin to enable **Verified Community Nodes** and restart the instance.
 2. Create a workflow, choose **Import from File** and pick `spot-check-report.json`. If n8n asks about connecting an AI tool, choose **Skip**.
 3. Open **Get a free quote** and create an **AskCrawl API** credential with your [AskCrawl key](https://www.askcrawl.com/console/keys/?utm_source=n8n). Check that **Ask the AI platforms** and **Read who was recommended** use it too.
 4. Open the arrow beside **Execute** and run **Try the sample**. The result is in **Build the result**.
